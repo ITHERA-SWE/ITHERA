@@ -1,3 +1,4 @@
+import { EditorialLoading } from "../ui/EditorialLoading";
 import { ShareItineraryButton } from './ShareItineraryButton'
 import { useRef, useState } from 'react'
 import type { Group } from '../../types/groups'
@@ -257,7 +258,7 @@ export function ItineraryLoading() {
       aria-busy="true"
     >
       <p className="atlas-eyebrow">ITINERARIO DEL VIAJE</p>
-      <p>Cargando días, actividades y programación compartida…</p>
+      <EditorialLoading label="Cargando días, actividades y programación compartida…" hint={false} />
       <div className="atlas-planner-skeleton">
         <span />
         <span />

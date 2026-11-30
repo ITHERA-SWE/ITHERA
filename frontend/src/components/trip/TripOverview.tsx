@@ -1,3 +1,4 @@
+import { EditorialLoading as LoadingIndicator } from "../ui/EditorialLoading";
 import { useState } from 'react'
 import type { Activity } from '../ui/DayView/DayView'
 import type { ItineraryDay } from '../../services/groups'
@@ -73,7 +74,7 @@ export function EditorialLoading() {
           </section>
         ))}
       </div>
-      <span className="sr-only">Cargando destino, agenda y decisiones…</span>
+      <LoadingIndicator label="Cargando destino, agenda y decisiones…" hint={false} />
     </div>
   )
 }

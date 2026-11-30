@@ -1,3 +1,4 @@
+import { EditorialLoading } from "../ui/EditorialLoading";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import type { Proposal } from "../../services/proposals";
@@ -494,7 +495,7 @@ export function CollaborationView({
         role="status"
         aria-busy="true"
       >
-        <p>Cargando propuestas, participación y contexto del viaje…</p>
+        <EditorialLoading label="Cargando propuestas, participación y contexto del viaje…" />
         <div className="atlas-collab-skeleton-heading" />
         <div className="atlas-collab-skeleton-grid">
           {[0, 1, 2].map((n) => (

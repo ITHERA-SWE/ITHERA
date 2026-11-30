@@ -1,3 +1,4 @@
+import { EditorialLoading } from "../../components/ui/EditorialLoading";
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppLayout } from "../../components/layout/AppLayout";
@@ -396,11 +397,7 @@ function GroupSettingsWorkspace({ requestedId }: { requestedId: string }) {
         showTripSelector={false}
         showRightPanel={false}
       >
-        <div className="flex-1 flex items-center justify-center">
-          <p className="font-body text-sm text-[#7A8799]">
-            Cargando configuración...
-          </p>
-        </div>
+        <EditorialLoading label="Cargando configuración del viaje…" />
       </AppLayout>
     );
   }

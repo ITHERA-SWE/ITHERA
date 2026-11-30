@@ -1,0 +1,229 @@
+.atlas-itinerary-map {
+  padding: 32px clamp(18px, 3vw, 44px);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: #1e0a4e;
+  background: #fcfbfe;
+  min-width: 0;
+}
+.atlas-itinerary-map > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.atlas-itinerary-map h1 {
+  font:
+    400 clamp(32px, 4vw, 48px)/1.1 "Instrument Serif",
+    serif;
+  margin: 10px 0;
+}
+.atlas-itinerary-map h2 {
+  font:
+    400 27px/1.2 "Instrument Serif",
+    serif;
+  margin: 8px 0;
+}
+.atlas-itinerary-map p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #756a86;
+}
+.atlas-map-days {
+  display: flex;
+  overflow-x: auto;
+  border-block: 1px solid #e6dfef;
+  margin-bottom: 28px;
+  scrollbar-width: thin;
+}
+.atlas-map-days button {
+  flex: 0 0 155px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 18px 20px;
+  background: transparent;
+  color: #756a86;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+  min-height: 108px;
+}
+.atlas-map-days button[aria-selected="true"] {
+  border-color: #4b2fa3;
+  color: #4b2fa3;
+  background: #f4f0fc;
+}
+.atlas-map-days span {
+  font-size: 11px;
+  font-weight: 600;
+}
+.atlas-map-days strong {
+  font:
+    400 21px "Instrument Serif",
+    serif;
+}
+.atlas-map-days small {
+  font-size: 10px;
+}
+.atlas-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.atlas-map-canvas {
+  border: 1px solid #e4ddec;
+  background: #fff;
+  min-width: 0;
+}
+.atlas-map-caption {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e4ddec;
+}
+.atlas-map-caption h2 {
+  font-size: 25px;
+}
+.atlas-itinerary-map-frame {
+  min-height: 490px;
+  position: relative;
+  display: grid;
+}
+.atlas-itinerary-map-frame iframe {
+  width: 100%;
+  height: clamp(420px, 55dvh, 650px);
+  border: 0;
+}
+.atlas-itinerary-map-frame > .atlas-loading {
+  position: absolute;
+  inset: 0;
+  background: #faf8fd;
+  pointer-events: none;
+}
+.atlas-itinerary-map-frame > [role="alert"],
+.atlas-itinerary-map-frame > [role="status"]:not(.atlas-loading) {
+  padding: 40px 24px;
+}
+.atlas-map-retry {
+  padding: 12px;
+  border-top: 1px solid #ece6f3;
+}
+.atlas-map-list-heading {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5dfef;
+}
+.atlas-map-layout ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 630px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.atlas-map-stop {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 20px 8px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #e5dfef;
+  background: transparent;
+  text-align: left;
+  color: #1e0a4e;
+}
+.atlas-map-stop[aria-pressed="true"] {
+  background: #f3effb;
+}
+.atlas-map-stop-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border: 1px solid #d9cee9;
+  color: #4b2fa3;
+  border-radius: 50%;
+  font-size: 11px;
+}
+.atlas-map-stop > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.atlas-map-stop strong {
+  font:
+    400 23px/1.15 "Instrument Serif",
+    serif;
+  overflow-wrap: anywhere;
+}
+.atlas-map-stop small {
+  color: #756a86;
+  font-size: 10px;
+}
+.atlas-map-stop span span {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #756a86;
+  overflow-wrap: anywhere;
+}
+.atlas-map-stop em {
+  color: #4b2fa3;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 1.5;
+}
+.atlas-map-no-points {
+  padding: 50px 24px;
+  min-height: 260px;
+}
+.atlas-map-detail {
+  line-height: 1.8;
+  color: #514660;
+}
+.atlas-map-detail > p {
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 999px) {
+  .atlas-map-layout {
+    grid-template-columns: 1fr;
+  }
+  .atlas-map-layout ol {
+    max-height: none;
+  }
+  .atlas-itinerary-map-frame {
+    min-height: 340px;
+  }
+  .atlas-itinerary-map-frame iframe {
+    height: 400px;
+  }
+  .atlas-map-days button {
+    flex-basis: 135px;
+  }
+}
+@media (max-width: 479px) {
+  .atlas-itinerary-map-frame iframe {
+    height: 340px;
+  }
+  .atlas-map-caption {
+    padding: 18px;
+  }
+  .atlas-itinerary-map > header > button {
+    width: 100%;
+  }
+  .atlas-map-stop {
+    padding-block: 18px;
+  }
+}
+
+.atlas-map-manual-error {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  align-self: end;
+  padding: 14px 20px;
+  background: #fff;
+}

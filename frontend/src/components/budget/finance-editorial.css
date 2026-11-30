@@ -1,0 +1,215 @@
+/* Presentación acotada al módulo del Equipo 2. Las reglas monetarias no cambian. */
+.atlas-finance {
+  background: #fcfbfe !important;
+  color: #1e0a4e;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  min-width: 0;
+}
+.atlas-finance > div {
+  min-width: 0;
+}
+.atlas-finance .atlas-finance-hero {
+  border: 0;
+  border-bottom: 1px solid #e5dfef;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff !important;
+  color: #1e0a4e;
+  padding: 20px 0 30px;
+}
+.atlas-finance-hero > [class*="blur-"] {
+  display: none;
+}
+.atlas-finance-hero h1 {
+  color: #1e0a4e !important;
+  font:
+    400 clamp(32px, 4vw, 50px)/1.1 "Instrument Serif",
+    serif;
+  letter-spacing: -0.025em;
+}
+.atlas-finance-hero p {
+  color: #71657f !important;
+  font-weight: 400;
+  line-height: 1.8;
+}
+.atlas-finance-hero p:first-child {
+  background: transparent;
+  border: 0;
+  padding-left: 0;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+.atlas-finance-hero button {
+  color: #4b2fa3;
+  border: 1px solid #dcd3ed;
+  background: #f8f5fd;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.atlas-finance-totals {
+  gap: 0;
+  margin-top: 24px;
+}
+.atlas-finance-totals > div {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-width: 0 1px 0 0;
+  border-color: #e5dfef;
+  padding: 18px 24px;
+  min-width: 0;
+}
+.atlas-finance-totals > div:first-child {
+  padding-left: 0;
+}
+.atlas-finance-totals > div:last-child {
+  border-right: 0;
+}
+.atlas-finance-totals p:last-child {
+  font:
+    500 clamp(23px, 3vw, 32px)/1.3 "Plus Jakarta Sans",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.atlas-finance-totals > [class*="bg-[#EF4444]"] p {
+  color: #fff !important;
+}
+.atlas-finance :where(h2, h3) {
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #1e0a4e;
+}
+.atlas-finance h2 {
+  font-size: 28px;
+}
+.atlas-finance [class*="rounded-3xl"],
+.atlas-finance [class*="rounded-2xl"] {
+  border-radius: 5px;
+  box-shadow: none;
+}
+.atlas-finance :where(button, a),
+.atlas-finance-modal :where(button, a) {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: normal;
+  min-height: 40px;
+  max-width: 100%;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.atlas-finance button:focus-visible,
+.atlas-finance-modal :where(button, input, select, textarea):focus-visible {
+  outline: 3px solid #1e6fd9;
+  outline-offset: 3px;
+}
+.atlas-finance :where([class*="flex"], [class*="grid"]),
+.atlas-finance-modal :where([class*="flex"], [class*="grid"]) {
+  min-width: 0;
+}
+.atlas-finance [class*="bg-[linear-gradient"] {
+  background: #4b2fa3;
+}
+.atlas-finance table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.atlas-finance :where(th, td) {
+  padding: 14px 16px;
+  border-bottom: 1px solid #ece7f2;
+  line-height: 1.7;
+}
+.atlas-finance th {
+  color: #756a86;
+  background: #faf8fd;
+  font-weight: 600;
+}
+.atlas-finance .recharts-wrapper {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+}
+.atlas-finance-modal {
+  padding: 20px !important;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+.atlas-finance-modal > div {
+  max-height: calc(100dvh - 40px) !important;
+  border-radius: 7px !important;
+  max-width: min(700px, 100%);
+  min-width: 0;
+  overflow-y: auto;
+  background: #fff;
+}
+.atlas-finance-modal :where(h2, h3) {
+  font:
+    400 30px/1.2 "Instrument Serif",
+    serif;
+  color: #1e0a4e;
+}
+.atlas-finance-modal :where(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.6;
+}
+.atlas-finance-modal
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea
+  ) {
+  padding: 11px 13px;
+  border: 1px solid #dfd6ee;
+  border-radius: 4px;
+  background: #fcfbfe;
+}
+.atlas-finance-modal label {
+  line-height: 1.6;
+}
+.atlas-wallet .atlas-finance-hero {
+  padding: 25px;
+}
+@media (max-width: 767px) {
+  .atlas-finance {
+    overflow-x: clip;
+  }
+  .atlas-finance > [class*="px-6"] {
+    padding-inline: 18px;
+  }
+  .atlas-finance-totals {
+    grid-template-columns: 1fr;
+  }
+  .atlas-finance-totals > div {
+    padding: 16px 0;
+    border-width: 0 0 1px;
+  }
+  .atlas-finance-hero > .relative > div:first-child {
+    gap: 20px;
+  }
+  .atlas-finance :where([class*="flex gap-2"], [class*="flex gap-3"]),
+  .atlas-finance-modal :where([class*="flex gap-2"], [class*="flex gap-3"]) {
+    flex-wrap: wrap;
+  }
+  .atlas-finance-modal {
+    padding: 12px !important;
+  }
+  .atlas-finance-modal > div {
+    max-height: calc(100dvh - 24px) !important;
+  }
+  .atlas-finance-modal :where(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+.atlas-finance-totals > div:first-child p:last-child {
+  color: #1e0a4e !important;
+}
+.atlas-finance-totals > div:nth-child(2) p:last-child {
+  color: #b3261e !important;
+}
+.atlas-finance-totals > div:nth-child(3) p:last-child {
+  color: #15803d !important;
+}
+.atlas-finance-totals > div[class*="bg-[#EF4444]"] p {
+  color: #fff !important;
+}

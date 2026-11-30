@@ -270,8 +270,8 @@ export const MyWalletView: FC<Props> = ({
   }
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto bg-[#F4F6F8]">
-      <div className="bg-[#1E0A4E] px-6 pb-8 pt-6">
+    <div className="atlas-finance atlas-wallet flex flex-1 flex-col overflow-y-auto bg-[#F4F6F8]">
+      <div className="atlas-finance-hero bg-[#1E0A4E] px-6 pb-8 pt-6">
         <button
           onClick={onBack}
           className="mb-4 inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-white/20 hover:shadow-md"
@@ -501,7 +501,7 @@ export const MyWalletView: FC<Props> = ({
       </div>
 
       {payingEntry && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+        <div className="atlas-finance-modal fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-4">
             <h3 className="mb-3 text-base font-bold">Registrar pago a {payingEntry.persona}</h3>
             <div className="grid gap-2">
@@ -532,7 +532,7 @@ export const MyWalletView: FC<Props> = ({
       )}
 
       {editingPayment && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+        <div className="atlas-finance-modal fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-4">
             <h3 className="mb-3 text-base font-bold">Editar pago enviado</h3>
             <div className="grid gap-2">
@@ -561,7 +561,7 @@ export const MyWalletView: FC<Props> = ({
       )}
 
       {receiptModalEntry && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+        <div className="atlas-finance-modal fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-4">
             <h3 className="mb-2 text-base font-bold">Generar recibo de cobro</h3>
             <p className="text-sm text-[#475569]">
@@ -676,7 +676,7 @@ export const MyWalletView: FC<Props> = ({
         </div>
       )}
       {receiptDuplicateNotice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="atlas-finance-modal fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-4">
             <h3 className="mb-2 text-base font-bold text-[#1E0A4E]">Recibo ya guardado</h3>
             <p className="text-sm text-[#475569]">{receiptDuplicateNotice}</p>

@@ -1,3 +1,4 @@
+import { EditorialLoading } from "../ui/EditorialLoading";
 import { useLocation, useNavigate } from "react-router-dom";
 import { travelPath } from "../../pages/Search/search-data";
 import { useState } from "react";
@@ -83,7 +84,7 @@ export function DayMap({
                   <>
                     <div className="atlas-map-frame">
                       {!loaded && (
-                        <span role="status">Cargando mapa externo…</span>
+                        <EditorialLoading label="Cargando mapa externo…" hint={false} />
                       )}
                       <iframe
                         key={attempt}
