@@ -1,3 +1,21 @@
+import { ItineraryMap } from "../../components/itinerary/ItineraryMap";
+import { EditorialLoading as ContextLoading } from "../../components/ui/EditorialLoading";
+import printStyles from "../../components/itinerary/editorial-print.css?raw";
+import printLogo from "../../assets/ithera-transparente.png";
+import { EditorialDialog } from "../../components/collaboration/EditorialDialog";
+import {
+  ItineraryPlanner,
+  ItineraryLoading,
+  ItineraryError,
+} from "../../components/itinerary/ItineraryPlanner";
+import "../../components/itinerary/itinerary.css";
+import { ExploreHub } from "../../components/trip/ExploreHub";
+import {
+  EditorialError,
+  EditorialLoading,
+  TripOverview,
+} from "../../components/trip/TripOverview";
+import { TripNavigation } from "../../components/trip/TripNavigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -20,11 +38,7 @@ import {
   SidebarDashboard,
 } from "../../components/layout/AppLayout";
 import { ChatDrawer } from "../../components/chat/ChatDrawer";
-import { DayView } from "../../components/ui/DayView";
-import type {
-  Activity as DayActivity,
-  DayViewHandle,
-} from "../../components/ui/DayView";
+import type { Activity as DayActivity } from "../../components/ui/DayView";
 import { ComparisonPage } from "../Comparison/ComparisonPage";
 import { ProposalDetailModal } from "../../components/ProposalDetailModal/ProposalDetailModal";
 import { ConfirmProposalModal } from "../../components/ConfirmProposalModal/ConfirmProposalModal";
@@ -39,7 +53,6 @@ import {
 } from "../../services/context-links";
 import { DocumentVaultPanel } from "../../components/documents/DocumentVaultPanel";
 import { SubgroupSchedulePanel } from "../../components/subgroups/SubgroupSchedulePanel";
-import { HelpButton } from "../../components/ui/HelpButton";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import {
   subgroupScheduleService,
@@ -48,40 +61,6 @@ import {
 import { useSocket } from "../../hooks/useSocket";
 import { useNetworkMonitor } from "../../hooks/useNetworkMonitor";
 import type { Group, TravelStartLocation } from "../../types/groups";
-
-function IconDownload({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <polyline
-        points="7 10 12 15 17 10"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <line
-        x1="12"
-        y1="15"
-        x2="12"
-        y2="3"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 function IconSpinner({ size = 14 }: { size?: number }) {
   return (
@@ -142,86 +121,6 @@ function IconPlus({ size = 14 }: { size?: number }) {
   );
 }
 
-function IconInfo({ size = 16 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
-      <line
-        x1="12"
-        y1="8"
-        x2="12"
-        y2="12"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <line
-        x1="12"
-        y1="16"
-        x2="12.01"
-        y2="16"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function IconMapPinSmall({ size = 13 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 22s7-5.2 7-12a7 7 0 10-14 0c0 6.8 7 12 7 12z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="10" r="2.5" fill="currentColor" />
-    </svg>
-  );
-}
-
-function IconCalendarSmall({ size = 13 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="3"
-        y="4"
-        width="18"
-        height="18"
-        rx="3"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="M8 2v4M16 2v4M3 10h18"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 interface SwitchingGroupState {
   id?: string | number;
   nombre?: string | null;
@@ -233,146 +132,8 @@ interface SwitchingGroupState {
   myRole?: string | null;
 }
 
-function DashboardSwitchLoading({
-  group,
-}: {
-  group?: SwitchingGroupState | Group | null;
-}) {
-  const title = group?.nombre || "Cargando viaje";
-  const destination =
-    group?.destino ||
-    group?.destino_formatted_address ||
-    "Preparando información del destino";
-  const imageUrl = group?.destino_photo_url;
-  const typedGroup = group as Group | SwitchingGroupState | null | undefined;
-  const startDate = typedGroup?.fecha_inicio
-    ? new Date(typedGroup.fecha_inicio)
-    : null;
-  const endDate = typedGroup?.fecha_fin ? new Date(typedGroup.fecha_fin) : null;
-  const tripDays =
-    startDate && endDate
-      ? Math.max(
-          1,
-          Math.floor((endDate.getTime() - startDate.getTime()) / 86_400_000) +
-            1,
-        )
-      : null;
-  const memberCount =
-    Number((typedGroup as Group | undefined)?.memberCount ?? 0) || null;
-  const maxMembers =
-    Number((typedGroup as Group | undefined)?.maximo_miembros ?? 0) || null;
-  const totalBudgetRaw = (typedGroup as Group | undefined)?.presupuesto_total;
-  const totalBudget =
-    totalBudgetRaw != null && totalBudgetRaw !== ""
-      ? Number(totalBudgetRaw)
-      : null;
-  const loadingDetails = [
-    {
-      label: "Itinerario",
-      value:
-        tripDays != null
-          ? `${tripDays} dia${tripDays === 1 ? "" : "s"}`
-          : "Fechas en preparacion",
-      hint:
-        startDate && endDate
-          ? `${typedGroup?.fecha_inicio} -> ${typedGroup?.fecha_fin}`
-          : "Calculando rango del viaje",
-    },
-    {
-      label: "Participantes",
-      value:
-        memberCount != null && maxMembers != null
-          ? `${memberCount} / ${maxMembers}`
-          : memberCount != null
-            ? `${memberCount} personas`
-            : "Sin conteo disponible",
-      hint:
-        maxMembers != null
-          ? "Integrantes actuales y capacidad"
-          : "Cargando miembros del grupo",
-    },
-    {
-      label: "Presupuesto",
-      value:
-        totalBudget != null && Number.isFinite(totalBudget)
-          ? `$${totalBudget.toLocaleString("es-MX")}`
-          : "Sin presupuesto",
-      hint:
-        totalBudget != null && Number.isFinite(totalBudget)
-          ? "Monto total definido para el viaje"
-          : "Cargando presupuesto del grupo",
-    },
-  ];
-
-  return (
-    <div className="flex flex-1 items-center justify-center bg-[#F0EEF8] px-6 py-8">
-      <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-[0_24px_60px_rgba(30,10,78,0.14)]">
-        <div className="relative h-48 overflow-hidden bg-purpleNavbar">
-          {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={destination}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1E6FD9] via-[#7A4FD6] to-[#1E0A4E]">
-              <span className="font-heading text-6xl font-bold text-white/70">
-                {title[0] ?? "V"}
-              </span>
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1E0A4E]/95 via-[#1E0A4E]/45 to-transparent" />
-          <div className="absolute bottom-5 left-6 right-6">
-            <p className="font-body text-xs font-semibold uppercase tracking-[0.24em] text-white/60">
-              Cambiando de grupo
-            </p>
-            <h2 className="mt-1 truncate font-heading text-2xl font-bold text-white">
-              {title}
-            </h2>
-            <p className="mt-1 line-clamp-2 font-body text-sm text-white/70">
-              {destination}
-            </p>
-          </div>
-        </div>
-
-        <div className="px-6 py-6">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-bluePrimary/10 text-bluePrimary">
-              <span className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent" />
-            </div>
-            <div>
-              <p className="font-heading text-base font-bold text-purpleNavbar">
-                Cargando información del viaje...
-              </p>
-              <p className="mt-1 font-body text-sm leading-relaxed text-gray500">
-                Estamos actualizando itinerario, participantes, presupuesto y
-                chat del grupo seleccionado.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
-            {loadingDetails.map((item) => (
-              <div
-                key={item.label}
-                className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3"
-              >
-                <p className="font-body text-[11px] font-semibold uppercase tracking-[0.14em] text-[#64748B]">
-                  {item.label}
-                </p>
-                <p className="mt-1 font-heading text-base font-bold text-[#1E0A4E]">
-                  {item.value}
-                </p>
-                <p className="mt-1 font-body text-xs text-[#64748B]">
-                  {item.hint}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+function DashboardSwitchLoading({ group }: { group?: SwitchingGroupState | Group | null }) {
+  return <ContextLoading trip={group} label="Cargando información del viaje…" />;
 }
 
 function EmptyState({ onAdd }: { onAdd: () => void }) {
@@ -467,303 +228,6 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
           Proponer primer plan
         </button>
       </div>
-    </div>
-  );
-}
-
-function HeroCard({
-  activeDay,
-  totalDays,
-  selectedDay,
-  group,
-  onAdd,
-  onExportPdf,
-  canManageSubgroups,
-  onOpenSubgroups,
-}: {
-  activeDay: number | null;
-  totalDays: number;
-  selectedDay?: ItineraryDay;
-  group: ReturnType<typeof getCurrentGroup> | null;
-  onAdd: () => void;
-  onExportPdf: () => void;
-  canManageSubgroups?: boolean;
-  onOpenSubgroups?: () => void;
-}) {
-  const activities = selectedDay?.activities ?? [];
-  const pending = activities.filter(
-    (activity) => activity.status === "pendiente",
-  ).length;
-  const destination =
-    group?.destino || group?.destino_formatted_address || "Destino pendiente";
-  const heroTitle = group?.nombre || destination;
-  const dateLabel = formatTripDateRange(group?.fecha_inicio, group?.fecha_fin);
-  const heroImage =
-    group?.destino_photo_url ||
-    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&h=400&fit=crop";
-
-  return (
-    <div className="relative mb-4 min-h-[280px] shrink-0 overflow-hidden rounded-2xl">
-      <img
-        src={heroImage}
-        alt={destination}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
-      <div className="relative flex min-h-[280px] flex-col justify-between p-5">
-        <div className="flex max-w-full flex-col items-start gap-2 sm:flex-row sm:flex-wrap">
-          <span className="inline-flex max-w-full items-center gap-2 rounded-xl border border-[#BFD7FF]/50 bg-[#1E6FD9]/45 px-3 py-2 font-body text-[13px] font-bold uppercase tracking-wide text-white shadow-sm backdrop-blur-md">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/20 text-[#D9E8FF]">
-              <IconMapPinSmall />
-            </span>
-            <span className="min-w-0 break-words [overflow-wrap:anywhere]">
-              {activeDay !== null
-                ? `DÍA ${activeDay} / ${totalDays}`
-                : `${destination.toUpperCase()}`}
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-xl border border-[#FFD166]/60 bg-[#F59E0B]/80 px-3 py-2 font-body text-[13px] font-bold text-white shadow-md backdrop-blur-md">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/20 text-[#FFF4D6]">
-              <IconCalendarSmall />
-            </span>
-            {dateLabel}
-          </span>
-        </div>
-        <div>
-          <h1
-            className="mb-3 max-w-4xl break-words font-heading text-3xl font-bold leading-tight text-white [overflow-wrap:anywhere] md:text-[36px]"
-            style={{
-              textShadow:
-                "0 2px 16px rgba(0,0,0,0.85), 0 1px 4px rgba(0,0,0,0.6)",
-            }}
-          >
-            {heroTitle}
-          </h1>
-          <div className="mb-4 flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/20 px-3 py-2 font-body text-sm font-bold text-white shadow-sm backdrop-blur-md">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#35C56A]" />
-              {activities.length} actividad{activities.length !== 1 ? "es" : ""}{" "}
-              planeada
-              {activities.length !== 1 ? "s" : ""}
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-xl border border-[#E9D5FF]/40 bg-[#7A4FD6]/35 px-3 py-2 font-body text-sm font-bold text-white shadow-sm backdrop-blur-md">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
-              {pending} pendiente{pending !== 1 ? "s" : ""} de confirmacion
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={onAdd}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-greenAccent px-4 py-2.5 font-body text-base font-semibold text-white transition-opacity hover:opacity-90"
-            >
-              <IconPlus size={14} />
-              Proponer actividad
-            </button>
-            <button
-              onClick={onExportPdf}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/45 bg-black/10 px-4 py-2.5 font-body text-base font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              <IconDownload size={13} />
-              Exportar PDF
-            </button>
-            {canManageSubgroups && onOpenSubgroups && (
-              <button
-                onClick={onOpenSubgroups}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/45 bg-white/10 px-4 py-2.5 font-body text-base font-semibold text-white transition-colors hover:bg-white/20"
-              >
-                Horario subgrupos
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TimelineStrip({
-  activeDay,
-  date,
-  activities = [],
-  onAdd,
-}: {
-  activeDay: number | null;
-  date?: string;
-  activities?: DayActivity[];
-  onAdd?: () => void;
-}) {
-  if (activeDay === null) {
-    return (
-      <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-[#BCD4FF] bg-[#EEF4FF] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-bluePrimary/10">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              className="text-bluePrimary"
-              aria-hidden="true"
-            >
-              <rect
-                x="3"
-                y="4"
-                width="18"
-                height="18"
-                rx="2"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <line
-                x1="16"
-                y1="2"
-                x2="16"
-                y2="6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <line
-                x1="8"
-                y1="2"
-                x2="8"
-                y2="6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <line
-                x1="3"
-                y1="10"
-                x2="21"
-                y2="10"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-            </svg>
-          </div>
-          <div>
-            <p className="font-heading text-base font-bold text-purpleNavbar">
-              Selecciona un día para revisar el avance
-            </p>
-            <p className="font-body text-sm text-gray500">
-              También puedes empezar creando una propuesta para un día del
-              viaje.
-            </p>
-          </div>
-        </div>
-        {onAdd && (
-          <button
-            type="button"
-            onClick={onAdd}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-bluePrimary px-4 py-2 font-body text-sm font-semibold text-white hover:bg-[#1E5EEA]"
-          >
-            <IconPlus size={13} />
-            Proponer actividad
-          </button>
-        )}
-      </div>
-    );
-  }
-
-  const confirmed = activities.filter(
-    (activity) => activity.status === "confirmada",
-  ).length;
-  const pending = activities.filter(
-    (activity) => activity.status === "pendiente",
-  ).length;
-  const total = activities.length;
-  const pct = total > 0 ? Math.round((confirmed / total) * 100) : 0;
-  const transport = activities.filter(
-    (activity) => activity.category === "transporte",
-  ).length;
-  const lodging = activities.filter(
-    (activity) => activity.category === "hospedaje",
-  ).length;
-  const acts = activities.filter(
-    (activity) => activity.category === "actividad",
-  ).length;
-  const sortedActivities = [...activities].sort((left, right) => {
-    const leftTime = left.startsAt
-      ? new Date(left.startsAt).getTime()
-      : Number.MAX_SAFE_INTEGER;
-    const rightTime = right.startsAt
-      ? new Date(right.startsAt).getTime()
-      : Number.MAX_SAFE_INTEGER;
-    if (leftTime !== rightTime) return leftTime - rightTime;
-    return left.title.localeCompare(right.title, "es");
-  });
-  const firstActivity = sortedActivities[0];
-  const lastActivity = sortedActivities[sortedActivities.length - 1];
-
-  return (
-    <div className="mb-4 rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4">
-      <div className="flex items-start gap-5">
-        <div className="shrink-0">
-          <span className="inline-flex rounded-full bg-bluePrimary/10 px-3 py-1 font-body text-[13px] font-bold leading-none text-bluePrimary">
-            DÍA {activeDay}
-            {date ? ` · ${date.toUpperCase()}` : ""}
-          </span>
-          <p className="mt-2 font-heading text-base font-bold leading-none text-purpleNavbar">
-            Progreso del día
-          </p>
-          <p className="mt-1 font-body text-sm leading-none text-gray500">
-            {confirmed} de {total} actividades confirmadas
-          </p>
-        </div>
-
-        <div className="flex-1 pt-0.5">
-          <div className="h-3 overflow-hidden rounded-full bg-surface">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{
-                width: `${pct}%`,
-                background: "linear-gradient(90deg, #1E6FD9, #35C56A)",
-              }}
-            />
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="flex items-center gap-1.5 font-body text-[13px] text-gray500">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-greenAccent" />
-              Confirmadas · {confirmed}
-            </span>
-            <span className="flex items-center gap-1.5 font-body text-[13px] text-gray500">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-purpleMedium" />
-              Por confirmar · {pending}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {(transport > 0 || lodging > 0 || acts > 0) && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {transport > 0 && (
-            <span className="rounded-full bg-[#EEF4FF] px-3 py-1 font-body text-[13px] leading-none text-bluePrimary">
-              {transport} traslado{transport !== 1 ? "s" : ""}
-            </span>
-          )}
-          {lodging > 0 && (
-            <span className="rounded-full bg-[#EEF4FF] px-3 py-1 font-body text-[13px] leading-none text-bluePrimary">
-              {lodging} hospedaje{lodging !== 1 ? "s" : ""}
-            </span>
-          )}
-          {acts > 0 && (
-            <span className="rounded-full bg-surface px-3 py-1 font-body text-[13px] leading-none text-purpleMedium">
-              {acts} actividad{acts !== 1 ? "es" : ""}
-            </span>
-          )}
-          {firstActivity && (
-            <span className="rounded-full bg-[#EEF4FF] px-3 py-1 font-body text-[13px] leading-none text-bluePrimary">
-              Primera: {firstActivity.time}
-            </span>
-          )}
-          {lastActivity && lastActivity.id !== firstActivity?.id && (
-            <span className="rounded-full bg-[#F3EEFF] px-3 py-1 font-body text-[13px] leading-none text-purpleMedium">
-              Ultima: {lastActivity.time}
-            </span>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -870,30 +334,6 @@ function mergeSubgroupSlotsIntoDays(
   }));
 }
 
-function addDaysToDateKey(dateKey: string, daysToAdd: number): string {
-  const date = new Date(`${dateKey}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + daysToAdd);
-  return date.toISOString().slice(0, 10);
-}
-
-function getTodayDateKey(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function isPastItineraryDay(
-  tripStartDate: string | null | undefined,
-  dayNumber: number,
-): boolean {
-  const startKey = toDateKey(tripStartDate);
-  if (!startKey) return false;
-  const dayKey = addDaysToDateKey(startKey, Math.max(0, dayNumber - 1));
-  return dayKey < getTodayDateKey();
-}
-
 function formatTripDateRange(
   start?: string | null,
   end?: string | null,
@@ -922,606 +362,6 @@ function formatTripDateRange(
   return `${fullFormatter.format(startDate)} al ${fullFormatter.format(endDate)}`;
 }
 
-function InfoBanner({ memberCount }: { memberCount: number }) {
-  const isSoloTrip = memberCount <= 1;
-
-  return (
-    <div className="mb-4 flex items-start gap-3 rounded-xl border border-bluePrimary/20 bg-[#EEF4FF] px-4 py-3">
-      <span className="mt-0.5 shrink-0 text-bluePrimary">
-        <IconInfo size={16} />
-      </span>
-      <div>
-        <p className="font-body text-base font-semibold leading-tight text-gray700">
-          {isSoloTrip
-            ? "Tus propuestas se confirman automaticamente"
-            : "Acepta propuestas para confirmarlas"}
-        </p>
-        <p className="mt-0.5 font-body text-sm leading-relaxed text-gray500">
-          {isSoloTrip
-            ? "Como eres el unico integrante, cada propuesta nueva se aprueba en cuanto la creas."
-            : "Las actividades con votos necesitan tu aprobacion para ser incluidas en el itinerario final del grupo."}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function BottomNavbar({
-  activeTab,
-  onTabChange,
-  isReadOnly = false,
-}: {
-  activeTab: string;
-  onTabChange: (tab: string) => void;
-  isReadOnly?: boolean;
-}) {
-  const tabs = [
-    {
-      id: "inicio",
-      label: "Inicio",
-      color: "#1E6FD9",
-      bg: "#EEF4FF",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <polyline
-            points="9 22 9 12 15 12 15 22"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-    },
-    {
-      id: "buscar",
-      label: "Vuelos y Hoteles",
-      color: "#7A4FD6",
-      bg: "#F3EEFF",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16z"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-    },
-    {
-      id: "comparar",
-      label: "Comparar y Reservar",
-      color: "#F59E0B",
-      bg: "#FFF7E6",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M18 20V10M12 20V4M6 20v-6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      ),
-    },
-    {
-      id: "mapas",
-      label: "Mapas",
-      color: "#35C56A",
-      bg: "#EAFBF1",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <polygon
-            points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <line
-            x1="8"
-            y1="2"
-            x2="8"
-            y2="18"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <line
-            x1="16"
-            y1="6"
-            x2="16"
-            y2="22"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      ),
-    },
-    {
-      id: "pagar",
-      label: "Finanzas",
-      color: "#0F766E",
-      bg: "#E6FFFA",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <line
-            x1="12"
-            y1="1"
-            x2="12"
-            y2="23"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      ),
-    },
-    {
-      id: "boveda",
-      label: "Archivos",
-      color: "#DB2777",
-      bg: "#FCE7F3",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M21 8a2 2 0 00-2-2h-3l-2-2H10L8 6H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V8z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-    },
-  ];
-
-  const visibleTabs = isReadOnly
-    ? tabs.filter((tab) => ["inicio", "pagar", "boveda"].includes(tab.id))
-    : tabs;
-
-  return (
-    <div className="flex h-16 shrink-0 items-center justify-around border-t border-[#E2E8F0] bg-white px-4 shadow-[0_-10px_24px_rgba(15,23,42,0.04)]">
-      {visibleTabs.map((tab) => {
-        const isActive = tab.id === activeTab;
-        return (
-          <button
-            key={tab.id}
-            onClick={() => onTabChange(tab.id)}
-            aria-current={isActive ? "page" : undefined}
-            className={[
-              "rounded-xl px-3 py-1 font-body text-xs font-semibold transition-colors",
-              isActive
-                ? "text-[#1E0A4E]"
-                : "text-gray500 hover:bg-white hover:text-gray700",
-            ].join(" ")}
-          >
-            <span className="flex flex-col items-center gap-0.5">
-              <span
-                className="flex h-7 w-7 items-center justify-center rounded-xl transition-transform duration-200"
-                style={{
-                  color: tab.color,
-                  backgroundColor: isActive ? tab.bg : "transparent",
-                }}
-              >
-                {tab.icon}
-              </span>
-              <span>{tab.label}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function parseCoordinate(value: unknown, axis: "lat" | "lng"): number | null {
-  if (value == null) return null;
-  if (typeof value === "string" && value.trim() === "") return null;
-
-  const numeric = Number(value);
-  if (!Number.isFinite(numeric)) return null;
-
-  const min = axis === "lat" ? -90 : -180;
-  const max = axis === "lat" ? 90 : 180;
-  if (numeric < min || numeric > max) return null;
-
-  return numeric;
-}
-
-function coordinateKey(lat: number, lng: number): string {
-  return `${lat.toFixed(6)},${lng.toFixed(6)}`;
-}
-
-function MapsTabView({
-  days,
-  group,
-}: {
-  days: ItineraryDay[];
-  group: Group | null;
-}) {
-  const [selectedActivityId, setSelectedActivityId] = useState<
-    string | number | null
-  >(null);
-  const [dayFilter, setDayFilter] = useState<number | "all">("all");
-
-  const activities = useMemo(
-    () =>
-      days.flatMap((day) =>
-        day.activities.map((activity) => ({
-          ...activity,
-          dayNumber: day.dayNumber,
-          dayDate: day.date,
-        })),
-      ),
-    [days],
-  );
-
-  const withCoords = useMemo(() => {
-    return activities.filter((activity) => {
-      const lat = parseCoordinate(activity.latitude, "lat");
-      const lng = parseCoordinate(activity.longitude, "lng");
-      return lat != null && lng != null;
-    });
-  }, [activities]);
-
-  const availableDays = useMemo(
-    () =>
-      Array.from(
-        new Set(withCoords.map((activity) => activity.dayNumber)),
-      ).sort((a, b) => a - b),
-    [withCoords],
-  );
-
-  const filteredActivities = useMemo(
-    () =>
-      dayFilter === "all"
-        ? withCoords
-        : withCoords.filter((activity) => activity.dayNumber === dayFilter),
-    [dayFilter, withCoords],
-  );
-
-  const hubLabel =
-    (group?.punto_partida_tipo === "hotel_reservado" &&
-      group?.punto_partida_direccion) ||
-    group?.destino ||
-    "Punto de partida";
-
-  const hubCoordinates = useMemo(() => {
-    if (
-      group?.punto_partida_tipo === "hotel_reservado" &&
-      group.punto_partida_latitud != null &&
-      group.punto_partida_longitud != null
-    ) {
-      return {
-        lat: Number(group.punto_partida_latitud),
-        lng: Number(group.punto_partida_longitud),
-      };
-    }
-
-    if (group?.destino_latitud != null && group.destino_longitud != null) {
-      return {
-        lat: Number(group.destino_latitud),
-        lng: Number(group.destino_longitud),
-      };
-    }
-
-    return null;
-  }, [group]);
-
-  const activeCardId =
-    selectedActivityId != null &&
-    filteredActivities.some((activity) => activity.id === selectedActivityId)
-      ? selectedActivityId
-      : (filteredActivities[0]?.id ?? null);
-
-  const selectedActivity =
-    selectedActivityId != null
-      ? (filteredActivities.find(
-          (activity) => activity.id === selectedActivityId,
-        ) ?? null)
-      : null;
-
-  if (withCoords.length === 0) {
-    return (
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center">
-        <p className="font-body text-base text-gray500">
-          No hay actividades con ubicacion para mostrar en mapas.
-        </p>
-      </div>
-    );
-  }
-
-  const firstActivityLat = parseCoordinate(withCoords[0].latitude, "lat");
-  const firstActivityLng = parseCoordinate(withCoords[0].longitude, "lng");
-  const fallbackLat = firstActivityLat ?? 16.8531;
-  const fallbackLng = firstActivityLng ?? -99.8237;
-  const normalizedCenter = hubCoordinates
-    ? { lat: Number(hubCoordinates.lat), lng: Number(hubCoordinates.lng) }
-    : { lat: fallbackLat, lng: fallbackLng };
-
-  const mapCenter =
-    Number.isFinite(normalizedCenter.lat) &&
-    Number.isFinite(normalizedCenter.lng)
-      ? `${normalizedCenter.lat},${normalizedCenter.lng}`
-      : `${fallbackLat},${fallbackLng}`;
-
-  const normalizedPoints = filteredActivities
-    .map((activity) => {
-      const lat = parseCoordinate(activity.latitude, "lat");
-      const lng = parseCoordinate(activity.longitude, "lng");
-      if (lat == null || lng == null) return null;
-      const startsAtValue =
-        typeof activity.startsAt === "string" ? activity.startsAt : null;
-      const startsAtMs = startsAtValue
-        ? new Date(startsAtValue).getTime()
-        : Number.POSITIVE_INFINITY;
-      return { lat, lng, dayNumber: activity.dayNumber, startsAtMs };
-    })
-    .filter(
-      (
-        point,
-      ): point is {
-        lat: number;
-        lng: number;
-        dayNumber: number;
-        startsAtMs: number;
-      } => point != null,
-    )
-    .sort((left, right) => {
-      if (left.dayNumber !== right.dayNumber)
-        return left.dayNumber - right.dayNumber;
-      return left.startsAtMs - right.startsAtMs;
-    });
-
-  const uniqueRoutePoints = normalizedPoints.filter(
-    (point, index, allPoints) => {
-      if (index === 0) return true;
-      const prev = allPoints[index - 1];
-      return (
-        coordinateKey(point.lat, point.lng) !==
-        coordinateKey(prev.lat, prev.lng)
-      );
-    },
-  );
-
-  const mapPoints = uniqueRoutePoints.map(
-    (point) => `${point.lat},${point.lng}`,
-  );
-  const destinationPoint = mapPoints[0] ?? mapCenter;
-  const waypointPoints = mapPoints.slice(1);
-
-  const mapParams = new URLSearchParams({
-    saddr: mapCenter,
-    daddr:
-      waypointPoints.length > 0
-        ? `${destinationPoint} to:${waypointPoints.join(" to:")}`
-        : destinationPoint,
-    dirflg: "d",
-    hl: "es",
-  });
-
-  const mapSrc = `https://maps.google.com/maps?${mapParams.toString()}&output=embed`;
-
-  return (
-    <>
-      <div className="flex flex-1 flex-col gap-3 overflow-hidden px-5 py-4">
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setDayFilter("all")}
-            className={[
-              "rounded-full px-4 py-1.5 font-body text-sm font-bold transition-all",
-              dayFilter === "all"
-                ? "bg-[#1E6FD9] text-white shadow-[0_4px_12px_rgba(30,111,217,0.35)]"
-                : "border border-[#D5DEEE] bg-white text-[#334155] hover:border-[#93B3FF] hover:text-[#1E6FD9]",
-            ].join(" ")}
-          >
-            Todos los dias
-          </button>
-          {availableDays.map((dayNumber) => (
-            <button
-              key={dayNumber}
-              type="button"
-              onClick={() => setDayFilter(dayNumber)}
-              className={[
-                "rounded-full px-4 py-1.5 font-body text-sm font-bold transition-all",
-                dayFilter === dayNumber
-                  ? "bg-[#1E6FD9] text-white shadow-[0_4px_12px_rgba(30,111,217,0.35)]"
-                  : "border border-[#D5DEEE] bg-white text-[#334155] hover:border-[#93B3FF] hover:text-[#1E6FD9]",
-              ].join(" ")}
-            >
-              Dia {dayNumber}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid min-h-0 flex-1 grid-cols-12 gap-4 overflow-hidden">
-          <section className="col-span-8 flex min-h-0 flex-col overflow-hidden">
-            <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
-              <div
-                className="shrink-0 px-4 py-3"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #1E0A4E 0%, #2D1472 60%, #1E6FD9 100%)",
-                }}
-              >
-                <p className="font-body text-[11px] font-bold uppercase tracking-widest text-[#9AF0B8]">
-                  Centro del viaje
-                </p>
-                <p className="mt-0.5 font-heading text-base font-extrabold leading-snug text-white">
-                  {hubLabel}
-                </p>
-              </div>
-              <iframe
-                title="Mapa del viaje"
-                src={mapSrc}
-                className="min-h-0 flex-1 w-full border-t border-[#E2E8F0]"
-                loading="lazy"
-              />
-            </div>
-          </section>
-
-          <aside className="col-span-4 flex min-h-0 flex-col overflow-hidden">
-            <div className="mb-2 shrink-0 flex items-center gap-2">
-              <span className="font-body text-sm font-bold text-[#1E0A4E]">
-                Lugares
-              </span>
-              <span className="rounded-full bg-[#1E6FD9]/15 px-2 py-0.5 font-body text-xs font-bold text-[#1E6FD9]">
-                {filteredActivities.length}
-              </span>
-            </div>
-            <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
-              {filteredActivities.map((activity) => (
-                <button
-                  key={activity.id}
-                  type="button"
-                  onClick={() => setSelectedActivityId(activity.id)}
-                  className={[
-                    "w-full rounded-2xl border text-left transition-all duration-200",
-                    activeCardId === activity.id
-                      ? "border-[#1E6FD9] bg-white shadow-[0_0_0_3px_rgba(30,111,217,0.12),0_4px_16px_rgba(30,111,217,0.1)]"
-                      : "border-[#E2E8F0] bg-white hover:border-[#BFD0FF] hover:shadow-sm",
-                  ].join(" ")}
-                >
-                  <div
-                    className={`flex items-center justify-between rounded-t-2xl px-3 py-1.5 ${activeCardId === activity.id ? "bg-[#1E6FD9]" : "bg-[#F0F4FF]"}`}
-                  >
-                    <p
-                      className={`font-body text-xs font-bold uppercase tracking-widest ${activeCardId === activity.id ? "text-[#BFD7FF]" : "text-[#1E6FD9]"}`}
-                    >
-                      Dia {activity.dayNumber} · {activity.dayDate}
-                    </p>
-                    {activity.routeDistanceText &&
-                      activity.routeDurationText && (
-                        <span
-                          className={`font-body text-xs font-semibold ${activeCardId === activity.id ? "text-[#9AF0B8]" : "text-[#16794A]"}`}
-                        >
-                          {activity.routeDistanceText}
-                        </span>
-                      )}
-                  </div>
-                  <div className="px-3 py-2.5">
-                    <h3 className="font-heading text-base font-bold leading-snug text-[#1E0A4E]">
-                      {activity.title}
-                    </h3>
-                    <p className="mt-1 line-clamp-1 font-body text-sm leading-relaxed text-[#6B7280]">
-                      {activity.location || "Ubicación no disponible"}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </aside>
-        </div>
-      </div>
-
-      {selectedActivity ? (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#1A114B]/50 p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-body text-[13px] font-semibold uppercase tracking-wide text-bluePrimary">
-                  Dia {selectedActivity.dayNumber} - {selectedActivity.dayDate}
-                </p>
-                <h3 className="mt-1 font-heading text-2xl font-bold text-purpleNavbar">
-                  {selectedActivity.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedActivityId(null)}
-                className="rounded-lg border border-[#D9E2FF] px-3 py-1.5 font-body text-sm font-semibold text-bluePrimary hover:bg-[#F3F6FF]"
-              >
-                Cerrar
-              </button>
-            </div>
-            <p className="mt-3 font-body text-base text-gray600">
-              {selectedActivity.location || "Ubicacion no disponible"}
-            </p>
-            {selectedActivity.routeDistanceText &&
-            selectedActivity.routeDurationText ? (
-              <p className="mt-2 font-body text-xs text-gray700">
-                Ruta estimada: {selectedActivity.routeDistanceText} -{" "}
-                {selectedActivity.routeDurationText}
-              </p>
-            ) : null}
-            <div className="mt-4 flex flex-wrap gap-2">
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${selectedActivity.latitude},${selectedActivity.longitude}`}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-xl bg-bluePrimary px-3 py-2 font-body text-sm font-semibold text-white hover:bg-[#1E5EEA]"
-              >
-                Abrir en Google Maps
-              </a>
-              {hubCoordinates ? (
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&origin=${hubCoordinates.lat},${hubCoordinates.lng}&destination=${selectedActivity.latitude},${selectedActivity.longitude}&travelmode=driving`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-xl border border-[#BFD0FF] px-3 py-2 font-body text-sm font-semibold text-bluePrimary hover:bg-[#F3F6FF]"
-                >
-                  Ver ruta desde hospedaje
-                </a>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </>
-  );
-}
 const ROUTE_TRAVEL_MODE = "DRIVE" as const;
 const ROUTE_REQUEST_TIMEOUT_MS = 4500;
 const DASHBOARD_AUX_REQUEST_TIMEOUT_MS = 6500;
@@ -1751,11 +591,13 @@ export function DashboardPage() {
     groupId?: string | number;
     switchingGroup?: SwitchingGroupState;
     activeTab?: string;
+    dashboardView?: "general" | "subgrupos";
   } | null;
   const groupIdFromState =
-    routeState?.groupId !== undefined && routeState?.groupId !== null
+    searchParams.get("groupId") ||
+    (routeState?.groupId !== undefined && routeState?.groupId !== null
       ? String(routeState.groupId)
-      : null;
+      : null);
   const switchingGroupFromState = routeState?.switchingGroup;
 
   const groupId = searchParams.get("groupId");
@@ -1770,21 +612,52 @@ export function DashboardPage() {
     .toUpperCase();
 
   const [activeDay, setActiveDay] = useState<number | null>(null);
-  const [expandedDay, setExpandedDay] = useState<number | null>(null);
-  // El tab inicial puede venir del state del router o de un query param `tab`
-  // (usado por los enlaces de notificaciones para llevar al módulo relacionado).
-  const tabFromQuery = searchParams.get("tab");
-  const VALID_DASHBOARD_TABS = ["inicio", "pagar", "boveda"];
-  const [activeTab, setActiveTab] = useState(
-    routeState?.activeTab ??
-      (tabFromQuery && VALID_DASHBOARD_TABS.includes(tabFromQuery)
-        ? tabFromQuery
-        : "inicio"),
+  const [, setExpandedDay] = useState<number | null>(null);
+  // La URL conserva la sección al recargar, usar Atrás o abrir una notificación.
+  const validTabs = [
+    "resumen",
+    "inicio",
+    "buscar",
+    "comparar",
+    "mapas",
+    "pagar",
+    "boveda",
+    "decisiones",
+  ];
+  const requestedTab =
+    searchParams.get("tab") ?? routeState?.activeTab ?? "resumen";
+  const activeTab = validTabs.includes(requestedTab) ? requestedTab : "resumen";
+  const setActiveTab = useCallback(
+    (tab: string) => {
+      const params = new URLSearchParams(location.search);
+      const id = groupIdFromState || groupId || currentGroup?.id;
+      if (id) params.set("groupId", String(id));
+      params.set("tab", tab);
+      navigate(
+        { pathname: "/dashboard", search: params.toString() },
+        {
+          state: { ...location.state, activeTab: tab },
+        },
+      );
+    },
+    [
+      location.search,
+      location.state,
+      groupIdFromState,
+      groupId,
+      currentGroup?.id,
+      navigate,
+    ],
   );
   const [dashboardView, setDashboardView] = useState<"general" | "subgrupos">(
-    "general",
+    routeState?.dashboardView ?? "general",
   );
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [votesAvailable, setVotesAvailable] = useState(false);
+  const [membersAvailable, setMembersAvailable] = useState(false);
+  const [retryVersion, setRetryVersion] = useState(0);
+  const loadedGroupId = useRef<string | null>(null);
   const [forcedNotice, setForcedNotice] = useState<{
     title: string;
     description: string;
@@ -1793,6 +666,8 @@ export function DashboardPage() {
     id: string;
     title: string;
   } | null>(null);
+  const deleteActivityLock = useRef(false);
+  const [activityDeleteError, setActivityDeleteError] = useState("");
   const [deletingActivityId, setDeletingActivityId] = useState<string | null>(
     null,
   );
@@ -1809,23 +684,16 @@ export function DashboardPage() {
   } | null>(null);
   const [group, setGroup] = useState<typeof currentGroup>(currentGroup);
   const loadingGroupSnapshot = useMemo(() => {
-    const current = currentGroup ?? null;
-    const loaded = group ?? null;
-    const switching = switchingGroupFromState ?? null;
-    if (!current && !loaded && !switching) return null;
-    return {
-      ...(current ?? {}),
-      ...(loaded ?? {}),
-      ...(switching ?? {}),
-    } as Group & SwitchingGroupState;
-  }, [currentGroup, group, switchingGroupFromState]);
+    const expected = groupIdFromState || groupId || currentGroup?.id;
+    const sources = [currentGroup, group, switchingGroupFromState].filter((value) => value && String(value.id) === String(expected));
+    return sources.length ? Object.assign({}, ...sources) as Group & SwitchingGroupState : null;
+  }, [currentGroup, group, switchingGroupFromState, groupIdFromState, groupId]);
   const [members, setMembers] = useState<
     Parameters<typeof RightPanelDashboard>[0]["members"]
   >([]);
   const [budgetSummary, setBudgetSummary] = useState<BudgetSummary | null>(
     null,
   );
-  const dayRefs = useRef<Record<number, DayViewHandle | null>>({});
   const collaborativeRefreshTimerRef = useRef<number | null>(null);
   const [showActivityModal, setShowActivityModal] = useState(false);
   const [selectedActivityDay, setSelectedActivityDay] = useState<number | null>(
@@ -1834,7 +702,6 @@ export function DashboardPage() {
   const [editingActivity, setEditingActivity] = useState<DayActivity | null>(
     null,
   );
-  const [, setAcceptErrorActivityIds] = useState<Record<string, boolean>>({});
   const [, setLockedProposalIds] = useState<Record<string, boolean>>({});
   const [, setLockErrorActivityIds] = useState<Record<string, boolean>>({});
   const [voteResultByProposal, setVoteResultByProposal] = useState<
@@ -1955,7 +822,7 @@ export function DashboardPage() {
     if (dashboardView === "subgrupos") {
       setDashboardView("general");
     }
-  }, [activeTab, dashboardView, isReadOnly]);
+  }, [activeTab, dashboardView, isReadOnly, setActiveTab]);
   const budgetFromSummary = Number(budgetSummary?.totalBudget ?? NaN);
   const hasSummaryBudget = Number.isFinite(budgetFromSummary);
   const groupBudgetRaw =
@@ -2012,6 +879,26 @@ export function DashboardPage() {
     [days, getLinksForActivity],
   );
 
+  // Una entrada desde Explorar selecciona únicamente un día recibido del itinerario.
+  const dayRequest = useRef("");
+  const requestedDay = searchParams.get("day");
+  useEffect(() => {
+    const id = String(group?.id || "");
+    const request = `${id}:${requestedDay || ""}`;
+    const number = Number(requestedDay);
+    if (
+      !requestedDay ||
+      isLoading ||
+      id !== String(resolvedGroupId) ||
+      dayRequest.current === request ||
+      !days.some((d) => d.dayNumber === number)
+    )
+      return;
+    dayRequest.current = request;
+    setActiveDay(number);
+    setExpandedDay(number);
+  }, [requestedDay, group?.id, resolvedGroupId, days, isLoading]);
+
   const selectedDayWithContext =
     activeDay !== null
       ? daysWithContext.find((day) => day.dayNumber === activeDay)
@@ -2051,8 +938,24 @@ export function DashboardPage() {
     const loadDashboard = async () => {
       try {
         setIsLoading(true);
+        setLoadError(null);
+        setVotesAvailable(false);
+        setMembersAvailable(false);
+        setMembers([]);
+        setBudgetSummary(null);
+        if (loadedGroupId.current !== resolvedGroupId) {
+          loadedGroupId.current = resolvedGroupId;
+          setActiveDay(null);
+          setExpandedDay(null);
+          setShowActivityModal(false);
+          setEditingActivity(null);
+          setActivityPendingDelete(null);
+          setSelectedProposal(null);
+          setShowConfirm(false);
+          setDashboardView(routeState?.dashboardView ?? "general");
+        }
 
-        await withTimeout(
+        const verifiedGroup = await withTimeout(
           groupsService.getGroupDetails(resolvedGroupId, accessToken),
           DASHBOARD_AUX_REQUEST_TIMEOUT_MS,
         );
@@ -2110,7 +1013,9 @@ export function DashboardPage() {
         ]);
 
         const groupData =
-          groupResult.status === "fulfilled" ? groupResult.value.group : null;
+          groupResult.status === "fulfilled"
+            ? groupResult.value.group
+            : verifiedGroup.group;
 
         const startLocation =
           travelContextResult.status === "fulfilled"
@@ -2130,10 +1035,10 @@ export function DashboardPage() {
         }, {});
 
         if (isMounted) {
-          if (groupResult.status === "fulfilled") {
-            setGroup(groupResult.value.group);
-            saveCurrentGroup(groupResult.value.group);
-          }
+          setVotesAvailable(votesResult.status === "fulfilled");
+          setMembersAvailable(membersResult.status === "fulfilled");
+          setGroup(groupData);
+          saveCurrentGroup(groupData);
           if (membersResult.status === "fulfilled") {
             setMembers(membersResult.value.members ?? []);
           }
@@ -2159,7 +1064,12 @@ export function DashboardPage() {
           }
         }
       } catch (error) {
+        if (!isMounted) return;
         console.error("Error cargando dashboard:", error);
+        if (isMounted)
+          setLoadError(
+            "No se pudo cargar la información del viaje. Comprueba tu conexión y vuelve a intentar.",
+          );
         if (isAccessDeniedError(error)) {
           clearCurrentGroup();
           setForcedNotice({
@@ -2189,6 +1099,8 @@ export function DashboardPage() {
     localUser?.id_usuario,
     accessToken,
     navigate,
+    retryVersion,
+    routeState?.dashboardView,
   ]);
 
   const reloadDashboard = useCallback(async () => {
@@ -2273,6 +1185,9 @@ export function DashboardPage() {
       return acc;
     }, {});
 
+    if (loadedGroupId.current !== resolvedGroupId) return;
+    setVotesAvailable(votesResult.status === "fulfilled");
+    setMembersAvailable(membersResult.status === "fulfilled");
     if (groupResult.status === "fulfilled") {
       setGroup(groupResult.value.group);
       saveCurrentGroup(groupResult.value.group);
@@ -2512,6 +1427,7 @@ export function DashboardPage() {
           (activity) => String(activity.id) === String(activityId),
         )?.title ?? "esta actividad";
 
+      setActivityDeleteError("");
       setActivityPendingDelete({ id: activityId, title: activityName });
     },
     [selectedDayWithContext?.activities],
@@ -2523,7 +1439,18 @@ export function DashboardPage() {
       groupId ||
       (currentGroup?.id ? String(currentGroup.id) : null);
 
-    if (!activityPendingDelete || !resolvedGroupId || !accessToken) return;
+    if (
+      !activityPendingDelete ||
+      !resolvedGroupId ||
+      !accessToken ||
+      deleteActivityLock.current ||
+      !areRealtimeActionsEnabled ||
+      isReadOnly ||
+      group?.modulo_itinerario_bloqueado
+    )
+      return;
+    deleteActivityLock.current = true;
+    setActivityDeleteError("");
 
     try {
       setDeletingActivityId(activityPendingDelete.id);
@@ -2532,13 +1459,25 @@ export function DashboardPage() {
         activityPendingDelete.id,
         accessToken,
       );
+      if (loadedGroupId.current !== resolvedGroupId) return;
       setActivityPendingDelete(null);
       await reloadDashboard();
+    } catch (error) {
+      if (loadedGroupId.current === resolvedGroupId)
+        setActivityDeleteError(
+          error instanceof Error
+            ? error.message
+            : "No se pudo eliminar la actividad. Reintenta cuando recuperes la conexión.",
+        );
     } finally {
+      deleteActivityLock.current = false;
       setDeletingActivityId(null);
     }
   }, [
     accessToken,
+    areRealtimeActionsEnabled,
+    isReadOnly,
+    group?.modulo_itinerario_bloqueado,
     activityPendingDelete,
     currentGroup?.id,
     groupId,
@@ -2556,14 +1495,17 @@ export function DashboardPage() {
         nonce: Date.now(),
       });
     },
-    [],
+    [setActiveTab],
   );
 
-  const handleEditSubgroupSlot = useCallback((slotId: number) => {
-    setActiveTab("inicio");
-    setDashboardView("subgrupos");
-    setEditSubgroupSlotRequest({ slotId, nonce: Date.now() });
-  }, []);
+  const handleEditSubgroupSlot = useCallback(
+    (slotId: number) => {
+      setActiveTab("inicio");
+      setDashboardView("subgrupos");
+      setEditSubgroupSlotRequest({ slotId, nonce: Date.now() });
+    },
+    [setActiveTab],
+  );
 
   const handleDeleteSubgroupSlot = useCallback(
     async (slotId: number) => {
@@ -2621,111 +1563,6 @@ export function DashboardPage() {
       });
     },
     [socket, groupId, currentGroup?.id],
-  );
-
-  const handleAcceptActivity = useCallback(
-    async (activityId: string) => {
-      const resolvedGroupId =
-        groupIdFromState ||
-        groupId ||
-        (currentGroup?.id ? String(currentGroup.id) : null);
-
-      if (!resolvedGroupId || !accessToken) return;
-
-      if (!areRealtimeActionsEnabled) {
-        setAcceptErrorActivityIds((prev) => ({ ...prev, [activityId]: true }));
-        return;
-      }
-
-      const activity = days
-        .flatMap((day) => day.activities)
-        .find((item) => item.id === activityId);
-      const proposalId = activity?.proposalId;
-
-      if (!proposalId) {
-        setAcceptErrorActivityIds((prev) => ({ ...prev, [activityId]: true }));
-        return;
-      }
-
-      try {
-        setAcceptErrorActivityIds((prev) => ({ ...prev, [activityId]: false }));
-
-        await proposalsService.voteProposal(
-          String(resolvedGroupId),
-          proposalId,
-          { voto: "a_favor" },
-          accessToken,
-        );
-        await reloadDashboard();
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "";
-        setAcceptErrorActivityIds((prev) => ({
-          ...prev,
-          [activityId]: !message.toLowerCase().includes("se mantiene igual"),
-        }));
-      }
-    },
-    [
-      groupIdFromState,
-      groupId,
-      currentGroup?.id,
-      accessToken,
-      days,
-      reloadDashboard,
-      areRealtimeActionsEnabled,
-    ],
-  );
-
-  const handleRejectActivity = useCallback(
-    async (activityId: string) => {
-      const resolvedGroupId =
-        groupIdFromState ||
-        groupId ||
-        (currentGroup?.id ? String(currentGroup.id) : null);
-
-      if (!resolvedGroupId || !accessToken) return;
-
-      if (!areRealtimeActionsEnabled) {
-        setAcceptErrorActivityIds((prev) => ({ ...prev, [activityId]: true }));
-        return;
-      }
-
-      const activity = days
-        .flatMap((day) => day.activities)
-        .find((item) => item.id === activityId);
-      const proposalId = activity?.proposalId;
-
-      if (!proposalId) {
-        setAcceptErrorActivityIds((prev) => ({ ...prev, [activityId]: true }));
-        return;
-      }
-
-      try {
-        setAcceptErrorActivityIds((prev) => ({ ...prev, [activityId]: false }));
-        await proposalsService.voteProposal(
-          String(resolvedGroupId),
-          proposalId,
-          { voto: "en_contra" },
-          accessToken,
-        );
-        await reloadDashboard();
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "";
-        setAcceptErrorActivityIds((prev) => ({
-          ...prev,
-          [activityId]: !message.toLowerCase().includes("se mantiene igual"),
-        }));
-      }
-    },
-    [
-      groupIdFromState,
-      groupId,
-      currentGroup?.id,
-      accessToken,
-      days,
-      reloadDashboard,
-      areRealtimeActionsEnabled,
-    ],
   );
 
   const handleAdminDecision = useCallback(
@@ -2969,131 +1806,15 @@ export function DashboardPage() {
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width,initial-scale=1" />
           <title>Itinerario Confirmado - ${tripName}</title>
-          <style>
-            :root {
-              --ink:#1E0A4E;
-              --ink-soft:#2E1767;
-              --blue:#1E6FD9;
-              --blue-soft:#EEF4FF;
-              --purple:#7A4FD6;
-              --purple-soft:#F3EEFF;
-              --green:#35C56A;
-              --paper:#FFFFFF;
-              --text:#243247;
-              --muted:#64748B;
-            }
-            * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            body {
-              margin:0;
-              font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;
-              color:var(--text);
-              background:linear-gradient(145deg,#EBE6FA 0%,#EAF2FF 100%);
-              padding:24px;
-            }
-            .sheet {
-              max-width:900px;
-              margin:0 auto;
-              background:var(--paper);
-              border:1px solid #D9E4F7;
-              border-radius:20px;
-              overflow:hidden;
-              box-shadow:0 24px 56px rgba(30,10,78,0.18);
-            }
-            .hero {
-              background:
-                radial-gradient(circle at top right, rgba(122,79,214,.24), transparent 44%),
-                radial-gradient(circle at top left, rgba(30,111,217,.22), transparent 38%),
-                linear-gradient(120deg,var(--ink),var(--ink-soft));
-              color:#fff;
-              padding:28px 30px;
-            }
-            .hero h1 { margin:0; font-size:30px; line-height:1.05; letter-spacing:0; }
-            .hero p { margin:9px 0 0; font-size:14px; color:rgba(255,255,255,.9); }
-            .meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-            .meta span {
-              background:rgba(255,255,255,.14);
-              border:1px solid rgba(255,255,255,.28);
-              padding:6px 10px;
-              border-radius:999px;
-              font-size:11px;
-              font-weight:600;
-            }
-            .content { padding:18px 20px 26px; background:linear-gradient(180deg,#FAFCFF 0%,#FFFFFF 18%); }
-            .day-section + .day-section { margin-top:14px; }
-            .day-section {
-              border:1px solid #DEE7FB;
-              border-radius:16px;
-              background:#fff;
-              overflow:hidden;
-            }
-            .day-header {
-              display:flex;
-              align-items:center;
-              justify-content:space-between;
-              gap:10px;
-              padding:12px 14px;
-              background:linear-gradient(90deg,var(--purple-soft),#F8FAFF);
-              border-bottom:1px solid #E5ECFA;
-            }
-            .day-header h3 { margin:0; color:var(--ink); font-size:16px; }
-            .day-header span { color:#4B5F86; font-size:12px; font-weight:700; }
-            .activity-card {
-              display:flex;
-              gap:12px;
-              background:#fff;
-              border-left:4px solid var(--blue);
-              border-bottom:1px solid #EEF2FB;
-              padding:12px 14px;
-              margin:0;
-            }
-            .day-section .activity-card:last-child { border-bottom:0; }
-            .activity-index {
-              width:28px;
-              height:28px;
-              border-radius:999px;
-              background:linear-gradient(140deg,var(--blue),#4A8DF0);
-              color:#fff;
-              display:grid;
-              place-items:center;
-              font-size:12px;
-              font-weight:800;
-              flex-shrink:0;
-              box-shadow:0 6px 14px rgba(30,111,217,.26);
-            }
-            .activity-content h4 { margin:0; color:var(--ink); font-size:15px; }
-            .activity-content .desc { margin:4px 0 0; color:#4A5C77; font-size:12px; line-height:1.45; }
-            .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
-            .chips span {
-              background:var(--purple-soft);
-              border:1px solid #DCCEFF;
-              color:#452A84;
-              font-size:10.5px;
-              padding:4px 8px;
-              border-radius:999px;
-              font-weight:600;
-            }
-            .footer {
-              border-top:1px solid #E5ECFA;
-              background:#FAFCFF;
-              padding:12px 20px;
-              color:var(--muted);
-              font-size:11px;
-              display:flex;
-              justify-content:space-between;
-              align-items:center;
-            }
-            .dot { width:8px; height:8px; border-radius:999px; background:var(--green); display:inline-block; margin-right:6px; }
-            @media print {
-              body { background:#EEE8FB; padding:0; }
-              .sheet { border:0; border-radius:0; box-shadow:none; max-width:100%; }
-              @page { size:A4; margin:10mm; }
-            }
-          </style>
+          <style>${printStyles}</style>
         </head>
         <body>
           <main class="sheet">
+            <div class="atlas-print-tools"><button onclick="window.print()">Imprimir / Guardar PDF</button></div>
             <header class="hero">
-              <h1>Itinerario confirmado</h1>
+              <img class="print-logo" src="${escapeHtml(new URL(printLogo, window.location.origin).href)}" alt="ITHERA"/>
+              <p class="print-eyebrow">EL ATLAS DEL VIAJE</p>
+              <h1>Itinerario confirmado.</h1>
               <p>${tripName} · ${tripDestination}</p>
               <div class="meta">
                 <span>${confirmedByDay.length} día(s) con actividades confirmadas</span>
@@ -3342,6 +2063,30 @@ export function DashboardPage() {
 
   return (
     <AppLayout
+      editorial
+      contextualNavigation={
+        <TripNavigation
+          activeTab={activeTab}
+          tripName={group?.nombre || "Tu viaje"}
+          isReadOnly={isReadOnly}
+          isAdmin={!isLoading && !loadError && isCurrentUserAdmin}
+          onTabChange={setActiveTab}
+          onPeople={() =>
+            navigate(
+              `/grouppanel?groupId=${encodeURIComponent(resolvedGroupId || "")}`,
+            )
+          }
+          onSettings={() =>
+            navigate(
+              `/group-settings?groupId=${encodeURIComponent(resolvedGroupId || "")}`,
+            )
+          }
+          onSubgroups={() => {
+            setDashboardView("subgrupos");
+            setActiveTab("inicio");
+          }}
+        />
+      }
       trip={{
         name: group?.nombre || "Itinerario",
         subtitle: group?.destino || "Destino pendiente",
@@ -3405,7 +2150,27 @@ export function DashboardPage() {
       }
     >
       {isLoading ? (
-        <DashboardSwitchLoading group={loadingGroupSnapshot} />
+        loadingGroupSnapshot ? (
+          <DashboardSwitchLoading group={loadingGroupSnapshot} />
+        ) : activeTab === "resumen" ? (
+          <EditorialLoading />
+        ) : activeTab === "inicio" ? (
+          <ItineraryLoading />
+        ) : (
+          <DashboardSwitchLoading group={loadingGroupSnapshot} />
+        )
+      ) : loadError ? (
+        activeTab === "inicio" ? (
+          <ItineraryError
+            message={loadError}
+            onRetry={() => setRetryVersion((version) => version + 1)}
+          />
+        ) : (
+          <EditorialError
+            message={loadError}
+            onRetry={() => setRetryVersion((version) => version + 1)}
+          />
+        )
       ) : requiresInitialBudget && activeTab !== "pagar" ? (
         <div className="flex flex-1 items-center justify-center bg-surface px-6 py-8">
           <div className="w-full max-w-2xl rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center">
@@ -3430,19 +2195,63 @@ export function DashboardPage() {
             )}
           </div>
         </div>
-      ) : isEmpty &&
-        !(activeTab === "inicio" && dashboardView === "subgrupos") ? (
+      ) : activeTab === "resumen" ? (
+        <TripOverview
+          key={group?.id}
+          group={group}
+          days={daysWithContext}
+          selectedDay={activeDay}
+          memberCount={
+            membersAvailable ? uniqueMemberCount : group?.memberCount
+          }
+          votes={voteResultByProposal}
+          votesAvailable={votesAvailable}
+          membersAvailable={membersAvailable}
+          isReadOnly={isReadOnly}
+          isOnline={areRealtimeActionsEnabled}
+          onSelectDay={setActiveDay}
+          onPropose={openActivityModalForDay}
+          onItinerary={(day) => {
+            if (day != null) {
+              setActiveDay(day);
+              setExpandedDay(day);
+            }
+            setDashboardView("general");
+            setActiveTab("inicio");
+          }}
+          onDecisions={() => setActiveTab("decisiones")}
+          onExplore={() => setActiveTab("buscar")}
+          onPeople={() =>
+            navigate(
+              `/grouppanel?groupId=${encodeURIComponent(resolvedGroupId || "")}`,
+            )
+          }
+          onExport={handleExportConfirmedItineraryPdf}
+          onComments={(activity) => {
+            void openChatModal(activity);
+          }}
+          onVoteHistory={setVoteHistoryActivity}
+          onRetry={() => setRetryVersion((version) => version + 1)}
+        />
+      ) : activeTab === "decisiones" ? (
+        <ComparisonPage
+          key={group?.id}
+          group={group}
+          mode="decisions"
+          onBack={() => setActiveTab("resumen")}
+        />
+      ) : activeTab === "comparar" ? (
+        <ComparisonPage
+          key={group?.id}
+          group={group}
+          onBack={() => setActiveTab("resumen")}
+        />
+      ) : isEmpty && !["inicio", "mapas", "pagar", "boveda"].includes(activeTab) ? (
         <EmptyState
           onAdd={isReadOnly ? () => {} : () => setShowActivityModal(true)}
         />
-      ) : activeTab === "comparar" ? (
-        <div className="flex-1 overflow-y-auto px-4 py-6">
-          <ComparisonPage onBack={() => setActiveTab("pagar")} />
-        </div>
       ) : activeTab === "mapas" ? (
-        <div className="flex flex-col flex-1 overflow-hidden bg-[#F0EEF8]">
-          <MapsTabView days={days} group={group} />
-        </div>
+        <ItineraryMap key={group?.id} days={days} group={group} onBack={() => setActiveTab("inicio")} onDay={(day) => { setActiveDay(day); setDashboardView("general"); setActiveTab("inicio"); }} />
       ) : activeTab === "pagar" ? (
         <div className="flex-1 overflow-y-auto bg-surface px-6 py-6">
           {isReadOnly && (
@@ -3511,10 +2320,15 @@ export function DashboardPage() {
           isReadOnly={isReadOnly}
         />
       ) : activeTab === "inicio" && dashboardView === "subgrupos" ? (
-        <div className="flex-1 overflow-y-auto bg-surface px-6 py-6">
-          <div className="mb-4 inline-flex rounded-lg border border-[#D7DEEA] bg-white p-1">
+        <div className="atlas-subgroups-frame">
+          <div
+            className="atlas-view-switch"
+            role="group"
+            aria-label="Vista del itinerario"
+          >
             <button
               type="button"
+              aria-pressed={false}
               onClick={() => setDashboardView("general")}
               className="rounded-md px-3 py-1.5 text-sm text-[#475569]"
             >
@@ -3522,6 +2336,7 @@ export function DashboardPage() {
             </button>
             <button
               type="button"
+              aria-pressed={true}
               onClick={() => setDashboardView("subgrupos")}
               className="rounded-md bg-[#1E6FD9] px-3 py-1.5 text-sm text-white"
             >
@@ -3552,649 +2367,74 @@ export function DashboardPage() {
           />
         </div>
       ) : activeTab === "buscar" ? (
-        <div className="flex flex-col flex-1 overflow-y-auto bg-[#F0EEF8] p-4 gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="font-heading text-xl font-extrabold text-[#1E0A4E] leading-tight">
-                Buscar
-              </h2>
-              {group?.destino ? (
-                <p
-                  className="mt-0.5 flex items-center gap-1.5 font-body text-sm font-semibold"
-                  style={{
-                    background: "linear-gradient(90deg, #7A4FD6, #1E6FD9)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                  }}
-                >
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    style={{
-                      flexShrink: 0,
-                      color: "#7A4FD6",
-                      WebkitTextFillColor: "initial",
-                    }}
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M12 22s7-5.2 7-12a7 7 0 10-14 0c0 6.8 7 12 7 12z"
-                      stroke="#7A4FD6"
-                      strokeWidth="2"
-                      strokeLinejoin="round"
-                    />
-                    <circle
-                      cx="12"
-                      cy="10"
-                      r="2.5"
-                      stroke="#7A4FD6"
-                      strokeWidth="2"
-                    />
-                  </svg>
-                  {group.destino}
-                </p>
-              ) : (
-                <p className="font-body text-sm text-[#6B7280] mt-0.5">
-                  Encuentra opciones para tu viaje
-                </p>
-              )}
-            </div>
-            <HelpButton
-              title="Búsqueda y propuestas"
-              description="Busca vuelos, hospedajes o actividades para proponerlas al grupo. En días pasados o elementos vencidos, el sistema bloquea nuevas propuestas para conservar la lógica del itinerario."
-              placement="right"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 flex-1">
-            <button
-              type="button"
-              onClick={() =>
-                navigate("/search/flights-hotels", {
-                  state: { destino: group?.destino, group },
-                })
-              }
-              className="relative flex flex-col items-start justify-between rounded-3xl p-4 text-left overflow-hidden transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl active:scale-[0.98] shadow-[0_8px_24px_rgba(30,111,217,0.18)]"
-              style={{
-                background:
-                  "linear-gradient(145deg, #1251A3 0%, #1E6FD9 45%, #3B9AFF 100%)",
-              }}
-            >
-              <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-              <div className="absolute -bottom-8 -left-4 h-28 w-28 rounded-full bg-white/[0.07] blur-xl" />
-              <div className="relative w-full">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 shadow-lg backdrop-blur-sm">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3 11l18-8-8 18-2-8-8-2z"
-                      stroke="white"
-                      strokeWidth="2"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-                <p className="font-heading text-xl font-extrabold leading-tight text-white">
-                  Vuelos y<br />
-                  Hoteles
-                </p>
-                <p className="mt-1.5 font-body text-sm font-medium leading-snug text-white/85">
-                  Busca y propone opciones al grupo
-                </p>
-              </div>
-              <div className="relative mt-2 flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1">
-                <span className="font-body text-xs font-bold text-white">
-                  Explorar
-                </span>
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M9 18l6-6-6-6"
-                    stroke="white"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                navigate("/search/map-places", { state: { group } })
-              }
-              className="relative flex flex-col items-start justify-between rounded-3xl p-4 text-left overflow-hidden transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl active:scale-[0.98] shadow-[0_8px_24px_rgba(122,79,214,0.18)]"
-              style={{
-                background:
-                  "linear-gradient(145deg, #4A1E9E 0%, #7A4FD6 45%, #A67CF7 100%)",
-              }}
-            >
-              <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-              <div className="absolute -bottom-8 -left-4 h-28 w-28 rounded-full bg-white/[0.07] blur-xl" />
-              <div className="relative w-full">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 shadow-lg backdrop-blur-sm">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M12 22s7-5.2 7-12a7 7 0 10-14 0c0 6.8 7 12 7 12z"
-                      fill="white"
-                    />
-                    <circle cx="12" cy="10" r="2.5" fill="#7A4FD6" />
-                  </svg>
-                </div>
-                <p className="font-heading text-xl font-extrabold leading-tight text-white">
-                  Lugares de
-                  <br />
-                  interés
-                </p>
-                <p className="mt-1.5 font-body text-sm font-medium leading-snug text-white/85">
-                  Explora atracciones y actividades
-                </p>
-              </div>
-              <div className="relative mt-2 flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1">
-                <span className="font-body text-xs font-bold text-white">
-                  Explorar
-                </span>
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M9 18l6-6-6-6"
-                    stroke="white"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                navigate("/search/routes-weather", {
-                  state: { destino: group?.destino, group },
-                })
-              }
-              className="relative flex flex-col items-start justify-between rounded-3xl p-4 text-left overflow-hidden transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl active:scale-[0.98] shadow-[0_8px_24px_rgba(53,197,106,0.18)]"
-              style={{
-                background:
-                  "linear-gradient(145deg, #0E7A3A 0%, #22A85A 45%, #35C56A 100%)",
-              }}
-            >
-              <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-              <div className="absolute -bottom-8 -left-4 h-28 w-28 rounded-full bg-white/[0.07] blur-xl" />
-              <div className="relative w-full">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 shadow-lg backdrop-blur-sm">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <polygon
-                      points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"
-                      stroke="white"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <line
-                      x1="8"
-                      y1="2"
-                      x2="8"
-                      y2="18"
-                      stroke="white"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                    <line
-                      x1="16"
-                      y1="6"
-                      x2="16"
-                      y2="22"
-                      stroke="white"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </div>
-                <p className="font-heading text-xl font-extrabold leading-tight text-white">
-                  Rutas y<br />
-                  Clima
-                </p>
-                <p className="mt-1.5 font-body text-sm font-medium leading-snug text-white/85">
-                  Cómo llegar y pronóstico del tiempo
-                </p>
-              </div>
-              <div className="relative mt-2 flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1">
-                <span className="font-body text-xs font-bold text-white">
-                  Explorar
-                </span>
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M9 18l6-6-6-6"
-                    stroke="white"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/search/history", { state: { group } })}
-              className="relative flex flex-col items-start justify-between rounded-3xl p-4 text-left overflow-hidden transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl active:scale-[0.98] shadow-[0_8px_24px_rgba(245,158,11,0.18)]"
-              style={{
-                background:
-                  "linear-gradient(145deg, #92400E 0%, #D97706 45%, #F59E0B 100%)",
-              }}
-            >
-              <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-              <div className="absolute -bottom-8 -left-4 h-28 w-28 rounded-full bg-white/[0.07] blur-xl" />
-              <div className="relative w-full">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 shadow-lg backdrop-blur-sm">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.9 2.9L3 8"
-                      stroke="white"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M3 3v5h5"
-                      stroke="white"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M12 7v6l4 2"
-                      stroke="white"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-                <p className="font-heading text-xl font-extrabold leading-tight text-white">
-                  Propuestas
-                  <br />
-                  guardadas
-                </p>
-                <p className="mt-1.5 font-body text-sm font-medium leading-snug text-white/85">
-                  Historial de vuelos y hospedajes guardados
-                </p>
-              </div>
-              <div className="relative mt-2 flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1">
-                <span className="font-body text-xs font-bold text-white">
-                  Ver todo
-                </span>
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M9 18l6-6-6-6"
-                    stroke="white"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-            </button>
-          </div>
-        </div>
+        <ExploreHub group={group} />
       ) : (
-        <div className="flex-1 overflow-y-auto bg-surface px-6 py-6">
-          <div className="mb-4 inline-flex rounded-lg border border-[#D7DEEA] bg-white p-1">
-            <button
-              type="button"
-              onClick={() => setDashboardView("general")}
-              className={`rounded-md px-3 py-1.5 text-sm ${dashboardView === "general" ? "bg-[#1E6FD9] text-white" : "text-[#475569]"}`}
-            >
-              Vista general
-            </button>
-            <button
-              type="button"
-              onClick={() => setDashboardView("subgrupos")}
-              className={`rounded-md px-3 py-1.5 text-sm ${dashboardView === "subgrupos" ? "bg-[#1E6FD9] text-white" : "text-[#475569]"}`}
-            >
-              Vista subgrupos
-            </button>
-          </div>
-          <HeroCard
-            activeDay={activeDay}
-            totalDays={daysWithContext.length}
-            selectedDay={selectedDayWithContext}
-            group={group}
-            onAdd={
-              isReadOnly
-                ? () => {}
-                : () =>
-                    openActivityModalForDay(
-                      activeDay ?? daysWithContext[0]?.dayNumber ?? 1,
-                    )
-            }
-            onExportPdf={handleExportConfirmedItineraryPdf}
-            canManageSubgroups={isCurrentUserAdmin && !isReadOnly}
-            onOpenSubgroups={() => setDashboardView("subgrupos")}
-          />
-          {/* ── Banner modo solo lectura (ERR-211-002 / CU-2.10) ── */}
-          {isReadOnly && (
-            <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="mt-0.5 shrink-0 text-[#64748B]"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-                <line
-                  x1="12"
-                  y1="8"
-                  x2="12"
-                  y2="12"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-                <circle cx="12" cy="16" r="1" fill="currentColor" />
-              </svg>
-              <p className="font-body text-[12px] text-[#64748B] leading-relaxed">
-                Este viaje ya finalizó. Puedes consultar el itinerario y el
-                resumen financiero en modo lectura.
-              </p>
-            </div>
-          )}
-          <div
-            className={`overflow-hidden transition-all duration-500 ease-in-out ${
-              daysWithContext.some((d) =>
-                d.activities.some((a) => a.status === "pendiente"),
-              )
-                ? "max-h-32 opacity-100"
-                : "max-h-0 opacity-0"
-            }`}
-          >
-            <InfoBanner memberCount={uniqueMemberCount} />
-          </div>
-          {/* ── Day tabs + single active day ── */}
-          {daysWithContext.length > 0 &&
-            (() => {
-              const activeDayNumber = expandedDay;
-              const activeDayData =
-                activeDayNumber !== null
-                  ? (daysWithContext.find(
-                      (d) => d.dayNumber === activeDayNumber,
-                    ) ?? null)
-                  : null;
-              const isPastActiveDay = isPastItineraryDay(
-                group?.fecha_inicio ?? currentGroup?.fecha_inicio ?? null,
-                activeDayData?.dayNumber ?? 1,
-              );
-
-              return (
-                <div className="space-y-3">
-                  {/* Tab strip */}
-                  <div className="overflow-x-auto rounded-2xl bg-[linear-gradient(135deg,#24105E_0%,#1E0A4E_52%,#2B1163_100%)] px-4 py-3 shadow-[0_8px_28px_rgba(30,10,78,0.22)]">
-                    <div className="flex gap-2">
-                      {daysWithContext.map((day) => {
-                        const isActive = day.dayNumber === activeDayNumber;
-                        const confirmed = day.activities.filter(
-                          (a) => a.status === "confirmada",
-                        ).length;
-                        const pending = day.activities.filter(
-                          (a) => a.status === "pendiente",
-                        ).length;
-                        const isEmpty = day.activities.length === 0;
-                        return (
-                          <button
-                            key={day.dayNumber}
-                            type="button"
-                            onClick={() => {
-                              const next =
-                                day.dayNumber === activeDayNumber
-                                  ? null
-                                  : day.dayNumber;
-                              setActiveDay(next);
-                              setExpandedDay(next);
-                            }}
-                            className={[
-                              "flex shrink-0 flex-col items-center gap-1.5 rounded-2xl px-5 py-3 transition-all duration-200 min-w-[110px]",
-                              isActive
-                                ? "bg-white shadow-[0_10px_28px_rgba(0,0,0,0.22)]"
-                                : "border border-white/10 bg-white/[0.07] hover:bg-white/[0.14]",
-                            ].join(" ")}
-                          >
-                            {/* Day number pill */}
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-body text-[11px] font-bold uppercase tracking-wider ${
-                                isActive
-                                  ? "bg-[#1E6FD9]/12 text-[#1E6FD9]"
-                                  : "bg-white/10 text-white/55"
-                              }`}
-                            >
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-[#1E6FD9]" : "bg-white/30"}`}
-                              />
-                              Día {day.dayNumber}
-                            </span>
-                            {/* Date */}
-                            <span
-                              className={`font-body text-sm font-semibold leading-tight text-center ${isActive ? "text-[#1E0A4E]" : "text-white/80"}`}
-                            >
-                              {day.date}
-                            </span>
-                            {/* Activity badges */}
-                            <div className="flex items-center gap-1">
-                              {isEmpty ? (
-                                <span
-                                  className={`rounded-full px-2 py-0.5 font-body text-xs font-medium ${isActive ? "bg-[#F1F5F9] text-[#94A3B8]" : "bg-white/10 text-white/35"}`}
-                                >
-                                  Sin actividades
-                                </span>
-                              ) : (
-                                <>
-                                  {confirmed > 0 && (
-                                    <span
-                                      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-body text-xs font-semibold ${isActive ? "bg-[#D1FAE5] text-[#065F46]" : "bg-[#35C56A]/20 text-[#9AF0B8]"}`}
-                                    >
-                                      <span className="text-[10px]">✓</span>{" "}
-                                      {confirmed}
-                                    </span>
-                                  )}
-                                  {pending > 0 && (
-                                    <span
-                                      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-body text-xs font-semibold ${isActive ? "bg-[#F3EEFF] text-[#7A4FD6]" : "bg-[#7A4FD6]/25 text-[#D8C8FF]"}`}
-                                    >
-                                      <span className="text-[10px]">●</span>{" "}
-                                      {pending}
-                                    </span>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Progress of selected day */}
-                  <TimelineStrip
-                    activeDay={activeDay}
-                    date={selectedDayWithContext?.date}
-                    activities={selectedDayWithContext?.activities}
-                    onAdd={
-                      isReadOnly
-                        ? undefined
-                        : () =>
-                            openActivityModalForDay(
-                              activeDay ?? daysWithContext[0]?.dayNumber ?? 1,
-                            )
-                    }
-                  />
-
-                  {/* Active day view */}
-                  {activeDayData && (
-                    <DayView
-                      key={activeDayData.dayNumber}
-                      ref={(handle) => {
-                        dayRefs.current[activeDayData.dayNumber] = handle;
-                      }}
-                      dayNumber={activeDayData.dayNumber}
-                      date={activeDayData.date}
-                      activities={activeDayData.activities}
-                      currentUserId={localUser?.id_usuario}
-                      currentUserRole={currentUserRole}
-                      isActive={true}
-                      isExpanded={true}
-                      onSelect={(dn) => {
-                        setActiveDay(dn);
-                        setExpandedDay(dn);
-                      }}
-                      onAddActivity={
-                        isReadOnly ||
-                        isPastActiveDay ||
-                        !areRealtimeActionsEnabled
-                          ? undefined
-                          : openActivityModalForDay
-                      }
-                      onManageContext={
-                        isReadOnly ||
-                        isPastActiveDay ||
-                        !areRealtimeActionsEnabled
-                          ? undefined
-                          : openActivityEditor
-                      }
-                      onOpenBudget={() => setActiveTab("pagar")}
-                      onOpenVault={() => setActiveTab("boveda")}
-                      onAccept={
-                        isReadOnly ||
-                        isPastActiveDay ||
-                        !areRealtimeActionsEnabled
-                          ? undefined
-                          : handleAcceptActivity
-                      }
-                      onReject={
-                        isReadOnly ||
-                        isPastActiveDay ||
-                        !areRealtimeActionsEnabled
-                          ? undefined
-                          : handleRejectActivity
-                      }
-                      onDelete={
-                        isReadOnly ||
-                        isPastActiveDay ||
-                        !areRealtimeActionsEnabled
-                          ? undefined
-                          : handleDeleteActivity
-                      }
-                      onEdit={
-                        isReadOnly ||
-                        isPastActiveDay ||
-                        !areRealtimeActionsEnabled
-                          ? undefined
-                          : (id) => {
-                              const activity = days
-                                .flatMap((d) => d.activities)
-                                .find((a) => a.id === id);
-                              if (!activity) return;
-                              openActivityEditor(activity);
-                            }
-                      }
-                      renderConfirmedActions={
-                        isReadOnly || isPastActiveDay
-                          ? undefined
-                          : renderProposalQuickActions
-                      }
-                      renderPendingActions={
-                        isReadOnly || isPastActiveDay
-                          ? undefined
-                          : renderProposalQuickActions
-                      }
-                      isPastDay={isPastActiveDay}
-                      actionsDisabled={!areRealtimeActionsEnabled}
-                      actionsDisabledReason={offlineActionMessage}
-                    />
-                  )}
-                </div>
-              );
-            })()}
-        </div>
+        <ItineraryPlanner
+          key={group?.id}
+          group={group}
+          days={daysWithContext}
+          selectedDay={activeDay}
+          onSelect={(day) => {
+            setActiveDay(day);
+            setExpandedDay(day);
+          }}
+          onSubgroups={() => setDashboardView("subgrupos")}
+          onExport={handleExportConfirmedItineraryPdf}
+          onRefresh={() => setRetryVersion((version) => version + 1)}
+          isReadOnly={isReadOnly}
+          online={areRealtimeActionsEnabled}
+          dayActions={{
+            currentUserId: localUser?.id_usuario,
+            currentUserRole,
+            onAddActivity: openActivityModalForDay,
+            onEdit: (id) => {
+              const activity = days
+                .flatMap((d) => d.activities)
+                .find((a) => a.id === id);
+              if (activity) openActivityEditor(activity);
+            },
+            onDelete: handleDeleteActivity,
+            onManageContext: openActivityEditor,
+            onOpenBudget: () => setActiveTab("pagar"),
+            onOpenVault: () => setActiveTab("boveda"),
+            onDecisions: (activity) =>
+              navigate(
+                `/dashboard?groupId=${encodeURIComponent(resolvedGroupId || "")}&tab=decisiones&proposalId=${encodeURIComponent(activity.proposalId || "")}`,
+              ),
+            renderConfirmedActions: (activity) =>
+              activity.kind === "subgroup-slot" && !isReadOnly
+                ? renderProposalQuickActions(activity)
+                : null,
+          }}
+        />
       )}
 
-      <ActivityProposalModal
-        open={showActivityModal && !isReadOnly}
-        group={group}
-        token={accessToken}
-        selectedDayNumber={selectedActivityDay}
-        isCurrentUserAdmin={isCurrentUserAdmin}
-        currentUserId={
-          localUser?.id_usuario != null ? String(localUser.id_usuario) : null
-        }
-        members={safeMembers}
-        onClose={() => {
-          unlockProposalForActivity(editingActivity);
-          setEditingActivity(null);
-          setShowActivityModal(false);
-        }}
-        onCreated={async () => {
-          unlockProposalForActivity(editingActivity);
-          await reloadDashboard();
-        }}
-        editingActivity={editingActivity}
-      />
+      {showActivityModal && !isReadOnly && (
+        <ActivityProposalModal
+          key={`${group?.id}:${editingActivity?.id || "new"}`}
+          isOnline={areRealtimeActionsEnabled}
+          isReadOnly={isReadOnly || Boolean(group?.modulo_itinerario_bloqueado)}
+          open={showActivityModal && !isReadOnly}
+          group={group}
+          token={accessToken}
+          selectedDayNumber={selectedActivityDay}
+          isCurrentUserAdmin={isCurrentUserAdmin}
+          currentUserId={
+            localUser?.id_usuario != null ? String(localUser.id_usuario) : null
+          }
+          members={safeMembers}
+          onClose={() => {
+            unlockProposalForActivity(editingActivity);
+            setEditingActivity(null);
+            setShowActivityModal(false);
+          }}
+          onCreated={async () => {
+            unlockProposalForActivity(editingActivity);
+            await reloadDashboard();
+          }}
+          editingActivity={editingActivity}
+        />
+      )}
 
       {voteHistoryActivity?.proposalId && (
         <div
@@ -4334,7 +2574,9 @@ export function DashboardPage() {
                   {chatProposalActivity.title}
                 </h3>
                 <p className="mt-0.5 font-body text-[11px] text-white/70">
-                  {isSocketConnected ? "Comentarios de la actividad" : "Reconectando..."}
+                  {isSocketConnected
+                    ? "Comentarios de la actividad"
+                    : "Reconectando..."}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -4570,11 +2812,6 @@ export function DashboardPage() {
         </>
       )}
 
-      <BottomNavbar
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        isReadOnly={isReadOnly}
-      />
       {selectedProposal && (
         <ProposalDetailModal
           proposal={selectedProposal}
@@ -4585,12 +2822,17 @@ export function DashboardPage() {
           }}
           socket={socket}
           isOnline={areRealtimeActionsEnabled}
+          isReadOnly={isReadOnly}
+          onUpdated={() => {
+            void reloadDashboard();
+          }}
         />
       )}
       {showConfirm && selectedProposal && (
         <ConfirmProposalModal
           proposal={selectedProposal}
           isOnline={isBrowserOnline && isSocketConnected}
+          isReadOnly={isReadOnly}
           onClose={() => setShowConfirm(false)}
           onConfirm={() => {
             setDays((prev) =>
@@ -4609,26 +2851,46 @@ export function DashboardPage() {
         />
       )}
 
-      <ConfirmDialog
-        open={activityPendingDelete !== null}
-        title="Eliminar propuesta"
-        description="Esta acción no se puede deshacer. La propuesta se quitará del itinerario cuando el backend confirme la eliminación."
-        details={activityPendingDelete?.title}
-        confirmLabel="Eliminar propuesta"
-        cancelLabel="Conservar"
-        variant="danger"
-        loading={
-          activityPendingDelete
-            ? deletingActivityId === activityPendingDelete.id
-            : false
-        }
-        onCancel={() => {
-          if (deletingActivityId === null) setActivityPendingDelete(null);
-        }}
-        onConfirm={() => {
-          void confirmDeleteActivity();
-        }}
-      />
+      {activityPendingDelete && (
+        <EditorialDialog
+          title="Eliminar actividad"
+          busy={deletingActivityId !== null}
+          onClose={() => {
+            if (deletingActivityId === null) setActivityPendingDelete(null);
+          }}
+        >
+          <div className="atlas-activity-action">
+            <p>
+              La actividad se quitará del itinerario cuando el servidor confirme
+              la eliminación.
+            </p>
+            <h3>{activityPendingDelete.title}</h3>
+            {activityDeleteError && (
+              <p role="alert" className="atlas-collab-error">
+                {activityDeleteError}
+              </p>
+            )}
+            <footer>
+              <button
+                className="atlas-button atlas-button-secondary"
+                disabled={deletingActivityId !== null}
+                onClick={() => setActivityPendingDelete(null)}
+              >
+                Conservar
+              </button>
+              <button
+                className="atlas-button atlas-button-primary"
+                disabled={deletingActivityId !== null}
+                onClick={() => void confirmDeleteActivity()}
+              >
+                {deletingActivityId !== null
+                  ? "Eliminando…"
+                  : "Eliminar actividad"}
+              </button>
+            </footer>
+          </div>
+        </EditorialDialog>
+      )}
 
       <ConfirmDialog
         open={forcedNotice !== null}
