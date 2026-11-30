@@ -1,4 +1,6 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import './finance-editorial.css'
+import { EditorialLoading } from '../ui/EditorialLoading'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FC } from 'react'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { RegisterExpenseModal } from './RegisterExpenseModal'
@@ -1005,20 +1007,13 @@ export const BudgetDashboard: FC<Props> = ({
   }
 
   if (isLoading) {
-    return (
-      <div className="flex flex-1 items-center justify-center bg-[#F4F6F8] p-8">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white px-6 py-5 text-center">
-          <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-[#1E6FD9] border-t-transparent" />
-          <p className="font-body text-sm text-[#7A8799]">Cargando presupuesto...</p>
-        </div>
-      </div>
-    )
+    return <div className="atlas-finance"><EditorialLoading label="Cargando presupuesto…" /></div>
   }
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto bg-[linear-gradient(180deg,#F8F6FF_0%,#F4F6F8_42%,#FFFFFF_100%)]">
+    <div className="atlas-finance flex flex-1 flex-col overflow-y-auto bg-[linear-gradient(180deg,#F8F6FF_0%,#F4F6F8_42%,#FFFFFF_100%)]">
       <div className="px-6 pt-6">
-        <div className="relative overflow-hidden rounded-3xl border border-[#D8C8FF] bg-[linear-gradient(135deg,#1E0A4E_0%,#3C178B_50%,#7A4FD6_100%)] px-6 pb-6 pt-5 shadow-[0_22px_48px_rgba(30,10,78,0.22)]">
+        <div className="atlas-finance-hero relative overflow-hidden rounded-3xl border border-[#D8C8FF] bg-[linear-gradient(135deg,#1E0A4E_0%,#3C178B_50%,#7A4FD6_100%)] px-6 pb-6 pt-5 shadow-[0_22px_48px_rgba(30,10,78,0.22)]">
           <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#B89BFF]/25 blur-3xl" />
           <div className="absolute -bottom-24 left-12 h-52 w-52 rounded-full bg-[#1E6FD9]/20 blur-3xl" />
 
@@ -1055,7 +1050,7 @@ export const BudgetDashboard: FC<Props> = ({
               )}
             </div>
 
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="atlas-finance-totals grid gap-3 md:grid-cols-3">
               <div className="rounded-2xl border border-white/15 bg-white px-4 py-4 shadow-[0_12px_28px_rgba(30,10,78,0.12)]">
                 <p className="mb-1 font-body text-xs font-extrabold uppercase tracking-[0.14em] text-[#64748B]">Total viaje</p>
                 <p className="font-heading text-3xl font-extrabold text-[#1E0A4E]">{formatMXN(totalBudget)}</p>
@@ -1557,7 +1552,7 @@ export const BudgetDashboard: FC<Props> = ({
 
       {showAdjustModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center px-4"
+          className="atlas-finance-modal fixed inset-0 z-50 flex items-center justify-center px-4"
           style={{ background: 'rgba(13,8,32,0.75)' }}
           onClick={() => setShowAdjustModal(false)}
         >
@@ -1603,7 +1598,7 @@ export const BudgetDashboard: FC<Props> = ({
 
       {expenseToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center px-4"
+          className="atlas-finance-modal fixed inset-0 z-50 flex items-center justify-center px-4"
           style={{ background: 'rgba(13,8,32,0.75)' }}
           onClick={() => !isSaving && setExpenseToDelete(null)}
         >

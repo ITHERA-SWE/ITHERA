@@ -84,7 +84,7 @@ function ActionModal({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0D0820]/70 px-4" onClick={onClose}>
+    <div className="atlas-finance-modal fixed inset-0 z-[70] flex items-center justify-center bg-[#0D0820]/70 px-4" onClick={onClose}>
       <div
         className="max-h-[84vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-xl"
         onClick={(event) => event.stopPropagation()}
@@ -307,7 +307,7 @@ export const RegisterExpenseModal: FC<Props> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center"
+      className="atlas-finance-modal fixed inset-0 z-50 flex items-end justify-center"
       style={{ background: 'rgba(13,8,32,0.75)' }}
       onClick={isSaving ? undefined : onClose}
     >

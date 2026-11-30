@@ -1,3 +1,5 @@
+import { EditorialLoading } from "../../components/ui/EditorialLoading";
+import { InvitationCode } from "../../components/account/InvitationCode";
 import { useNetworkMonitor } from "../../hooks/useNetworkMonitor";
 import { AccountTripNav } from "../../components/account/AccountTripNav";
 import { AccountAvatar } from "../../components/account/AccountAvatar";
@@ -912,9 +914,7 @@ function GroupPanelWorkspace() {
           color: "#7A4FD6",
         }}
       >
-        <div className="flex flex-1 items-center justify-center">
-          <p className="font-body text-sm text-[#7A8799]">Cargando grupo...</p>
-        </div>
+        <EditorialLoading label="Cargando integrantes e invitaciones…" />
       </AppLayout>
     );
   }
@@ -1199,10 +1199,7 @@ function GroupPanelWorkspace() {
                     </div>
                   ) : (
                     <>
-                      <p className="atlas-group-code">
-                        <span>Código del viaje</span>
-                        <strong>{group.codigo_invitacion}</strong>
-                      </p>
+                      <InvitationCode code={group.codigo_invitacion} />
                       {inviteLink && (
                         <div className="atlas-people-invite-preview">
                           <label htmlFor="atlas-group-link">

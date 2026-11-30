@@ -1,3 +1,4 @@
+import { EditorialLoading } from "../../components/ui/EditorialLoading";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
@@ -228,7 +229,7 @@ export function MyTripsPage() {
             role="status"
             aria-busy="true"
           >
-            Cargando tus viajes…
+            <EditorialLoading label="Cargando tus viajes…" />
             <div>
               {[1, 2, 3].map((i) => (
                 <span key={i} />

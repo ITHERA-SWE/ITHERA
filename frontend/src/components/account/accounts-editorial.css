@@ -1304,3 +1304,15 @@
     margin-top: 22px;
   }
 }
+
+/* Etapa 10: código en una línea; el input conserva el valor íntegro seleccionable. */
+.atlas-invitation-code-block { margin: 22px 0; min-width: 0; }
+.atlas-invitation-code-block > label { display: block; margin-bottom: 10px; font: 600 11px/1.6 "Plus Jakarta Sans", sans-serif; letter-spacing: .07em; text-transform: uppercase; color: #756a86; }
+.atlas-invitation-code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-block: 1px solid #e5dfef; padding: 12px 0; }
+.atlas-invitation-code-row input { flex: 1 1 130px; width: 100%; min-width: 0; max-width: 100%; background: #f9f7fc; border: 1px solid #e5dfef; border-radius: 4px; padding: 12px; color: #4b2fa3; font: 600 18px/1.5 "Plus Jakarta Sans", sans-serif; letter-spacing: .08em; white-space: nowrap; overflow-x: auto; }
+.atlas-invitation-code-row button { flex-shrink: 0; white-space: nowrap; }
+.atlas-invitation-code-block > p { margin: 9px 0 0; font-size: 12px; line-height: 1.7; }
+.atlas-people-invite-preview { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.atlas-people-invite-preview label { flex-basis: 100%; font-size: 11px; color: #756a86; }
+.atlas-people-invite-preview input { flex: 1 1 160px; width: 100%; padding: 12px; line-height: 1.5; border: 1px solid #e5dfef; border-radius: 4px; }
+.atlas-people-qr { width: min(160px, 100%); height: auto; display: block; margin: 24px 0; border: 1px solid #e5dfef; padding: 10px; background: white; }

@@ -170,6 +170,7 @@ export function CreateGroupPage() {
       );
       return;
     }
+    const creationPath = window.location.pathname;
     createLock.current = true;
     setSaving(true);
     setServerError("");
@@ -195,7 +196,8 @@ export function CreateGroupPage() {
         throw new Error(
           "El servidor no devolvió el identificador del viaje. Revisa Mis viajes antes de intentar crearlo de nuevo.",
         );
-      if (life.current) {
+      // La URL cambia antes del desmontaje cuando React difiere una transición.
+      if (life.current && window.location.pathname === creationPath) {
         setCreated(r.group);
         try {
           saveCurrentGroup(r.group);
